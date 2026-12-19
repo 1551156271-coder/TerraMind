@@ -6,23 +6,49 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "typecheck": "tsc -b",
+    "lint": "npm run lint:eslint && npm run lint:oxlint",
+    "lint:eslint": "eslint .",
+    "lint:oxlint": "oxlint",
     "preview": "vite preview",
     "test": "vitest"
   },
   "dependencies": {
+    "@svg-maps/world": "^2.0.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "dexie": "^4.4.7",
+    "lucide-react": "^1.72.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "react-zoom-pan-pinch": "^4.4.0",
+    "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.9",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
+    "@typescript-eslint/scope-manager": "^8.72.2",
     "@vitejs/plugin-react": "^6.1.1",
+    "eslint": "^10.14.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.7",
+    "fake-indexeddb": "^6.2.8",
     "jsdom": "^29.1.1",
     "oxlint": "^1.81.0",
+    "polylabel": "^2.1.0",
+    "svgpath": "^2.7.3",
+    "tailwindcss": "^4.3.5",
     "typescript": "~6.0.2",
+    "typescript-eslint": "^8.72.2",
     "vite": "^8.3.0",
-    "vitest": "^5.0.3"
+    "vitest": "^5.0.3",
+    "world-countries": "^5.1.0"
   }
 }

@@ -1,18 +1,32 @@
+import sourceCountries from './country-source.json'
+import capitalNamesZh from './capital-names-zh.json'
+
 export interface Country {
   id: string
+  code: string
   name: string
   officialName: string
   flagUrl: string
+  flagEmoji?: string
   capital: string
   language: string
+  continent: string
   region: string
   population: string
   location: string
+  sourceUrl: string
+  sourceDate: string
 }
 
-const flag = (code: string) => `https://flagcdn.com/w320/${code}.png`
-const records = [
-  ['france', '法国', '法兰西共和国', 'fr', '巴黎', '法语', '欧洲·西欧', '约 6800 万', '位于欧洲西部，隔英吉利海峡与英国相望。'], ['japan', '日本', '日本国', 'jp', '东京', '日语', '亚洲·东亚', '约 1.24 亿', '太平洋西岸的岛国，位于中国东部。'], ['brazil', '巴西', '巴西联邦共和国', 'br', '巴西利亚', '葡萄牙语', '南美洲', '约 2.1 亿', '南美洲面积最大的国家，拥有广阔的亚马孙雨林。'], ['kenya', '肯尼亚', '肯尼亚共和国', 'ke', '内罗毕', '斯瓦希里语、英语', '非洲·东非', '约 5500 万', '位于东非，横跨赤道。'], ['egypt', '埃及', '阿拉伯埃及共和国', 'eg', '开罗', '阿拉伯语', '非洲·北非', '约 1.1 亿', '位于非洲东北部，尼罗河穿越其国土。'], ['canada', '加拿大', '加拿大', 'ca', '渥太华', '英语、法语', '北美洲', '约 4100 万', '位于北美洲北部，是世界面积第二大的国家。'], ['mexico', '墨西哥', '墨西哥合众国', 'mx', '墨西哥城', '西班牙语', '北美洲', '约 1.3 亿', '位于北美洲南部，北接美国。'], ['australia', '澳大利亚', '澳大利亚联邦', 'au', '堪培拉', '英语', '大洋洲', '约 2700 万', '独占澳大利亚大陆的国家。'], ['new-zealand', '新西兰', '新西兰', 'nz', '惠灵顿', '英语、毛利语', '大洋洲', '约 530 万', '位于南太平洋，由南北两大主岛组成。'], ['india', '印度', '印度共和国', 'in', '新德里', '印地语、英语等', '亚洲·南亚', '约 14.5 亿', '位于南亚次大陆，是人口最多的国家之一。'], ['indonesia', '印度尼西亚', '印度尼西亚共和国', 'id', '雅加达', '印度尼西亚语', '亚洲·东南亚', '约 2.8 亿', '横跨赤道的群岛国家。'], ['italy', '意大利', '意大利共和国', 'it', '罗马', '意大利语', '欧洲·南欧', '约 5900 万', '地中海北岸的靴形半岛国家。'], ['germany', '德国', '德意志联邦共和国', 'de', '柏林', '德语', '欧洲·中欧', '约 8400 万', '位于欧洲中部，与九个国家接壤。'], ['turkey', '土耳其', '土耳其共和国', 'tr', '安卡拉', '土耳其语', '亚欧交界', '约 8600 万', '横跨亚洲与欧洲两大洲。'], ['south-africa', '南非', '南非共和国', 'za', '比勒陀利亚', '11 种官方语言', '非洲·南部', '约 6300 万', '位于非洲大陆最南端。'], ['nigeria', '尼日利亚', '尼日利亚联邦共和国', 'ng', '阿布贾', '英语', '非洲·西非', '约 2.3 亿', '位于西非几内亚湾沿岸。'], ['argentina', '阿根廷', '阿根廷共和国', 'ar', '布宜诺斯艾利斯', '西班牙语', '南美洲', '约 4600 万', '位于南美洲南部，东临大西洋。'], ['chile', '智利', '智利共和国', 'cl', '圣地亚哥', '西班牙语', '南美洲', '约 2000 万', '狭长地带沿南美洲西岸延伸。'], ['norway', '挪威', '挪威王国', 'no', '奥斯陆', '挪威语', '欧洲·北欧', '约 560 万', '位于斯堪的纳维亚半岛西部。'], ['thailand', '泰国', '泰王国', 'th', '曼谷', '泰语', '亚洲·东南亚', '约 7200 万', '位于中南半岛中部。'],
-] as const
+const capitals: Record<string, string> = capitalNamesZh
+const cards = sourceCountries.map(entry => ({
+  ...entry,
+  capital: capitals[entry.code],
+  flagUrl: `https://flagcdn.com/w320/${entry.code.toLowerCase()}.png`,
+}))
 
-export const countries: Country[] = records.map(([id, name, officialName, code, capital, language, region, population, location]) => ({ id, name, officialName, flagUrl: flag(code), capital, language, region, population, location }))
+// Preserve the original learning sequence and all saved progress IDs.
+export const countries: Country[] = [
+  ...cards.filter(card => !card.id.startsWith('iso-')),
+  ...cards.filter(card => card.id.startsWith('iso-')).sort((a, b) => a.name.localeCompare(b.name, 'zh-CN')),
+]
