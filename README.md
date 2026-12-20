@@ -50,3 +50,9 @@ npm run preview
 - 首次联网打开后等待离线资源下载完成。国旗、知识卡、复习题、地图和学习计划均可离线使用，外部资料链接仍需联网。
 - 新版本下载完毕后等待旧页面关闭，再次打开时生效。进度保存在本机浏览器存储中，域名、端口、浏览器或设备变化时不自动同步。清除站点数据会丢失进度。
 - 原始壁纸保留在 src/assets，网页只打包 WebP 文件。图鉴与地图代码按需加载，离线安装阶段也会预缓存这些文件。
+
+## HTTPS 测试版自动发布
+
+推送到 main 后，[GitHub Actions](https://github.com/1551156271-coder/TerraMind/actions/workflows/pages.yml) 会安装锁定版本的依赖，运行代码检查、地图检查和测试，按 /TerraMind/ 路径构建，再将 dist 直接交给 GitHub Pages。检查失败时保留上一次成功部署。可在 Actions 页面选择 main 手动重跑。
+
+[测试版](https://1551156271-coder.github.io/TerraMind/) 的 [version.txt](https://1551156271-coder.github.io/TerraMind/version.txt) 记录线上构建的提交号。gh-pages 分支仅保留旧版构建快照，无需手动同步或合并。
