@@ -16,6 +16,7 @@ export function StudyCard({ country, first, successes, onAnswer, onNext, onFamil
   onFamiliar: () => void
   onNext: () => void
 }) {
+  const [failed, setFailed] = useState(false)
   const [choices] = useState(() => first || Math.random() < 0.5 ? null : flagChoices(country))
   const [stage, setStage] = useState<Stage>('question')
   const [selected, setSelected] = useState<string>()
@@ -40,13 +41,17 @@ export function StudyCard({ country, first, successes, onAnswer, onNext, onFamil
 
   if (stage === 'details') return <CountryCard country={country} mode="study" successes={successes} onAdvance={onNext} />
 
+  if (failed) return <article className="study-question">
+    <p role="alert">国旗未能加载，本题尚未计分。</p>
+    <div className="session-actions"><button onClick={() => setFailed(false)}>重新加载</button></div>
+  </article>
   return <article className="study-question review-quiz"
     data-result={stage === 'wrong' ? 'incorrect' : stage === 'highlight' ? 'correct' : undefined}>
     {stage === 'question' && <button className="study-familiar" aria-label="这张卡我已熟悉" title="直接标为已掌握" onClick={onFamiliar}>熟</button>}
     <div className="study-dots" role="img" aria-label={`学习进度：${successes}/3`}>
       {[0, 1, 2].map(i => <span key={i} data-active={i < successes} />)}
     </div>
-    <img className="flag" src={localFlag(country)} alt="待辨认的国旗" />
+    <img className="flag" src={localFlag(country)} alt="待辨认的国旗" onError={() => setFailed(true)} />
     <h2>{choices ? '这面国旗属于哪个国家或地区？' : '你认识这面国旗吗？'}</h2>
     {choices ? <>
       <div className="study-options" role="group" aria-label="选择国家">

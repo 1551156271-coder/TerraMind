@@ -1,3 +1,4 @@
+import { addDays, localDate } from './calendar'
 export const REVIEW_INTERVALS = [1, 3, 7, 14, 30, 60] as const
 
 export type CardStatus = 'new' | 'learning' | 'review'
@@ -21,11 +22,6 @@ export interface ProgressSummary {
   masteredCount: number
 }
 
-const addDays = (date: string, days: number): string => {
-  const next = new Date(`${date}T12:00:00`)
-  next.setDate(next.getDate() + days)
-  return next.toISOString().slice(0, 10)
-}
 
 export const createCardProgress = (countryId: string): CardProgress => ({
   countryId,
@@ -107,8 +103,6 @@ export const selectStudyCards = (progresses: CardProgress[], limit: number | nul
   ]
 }
 
-export const localDate = (date = new Date()): string =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 
 export const summarizeProgress = (progresses: CardProgress[], today: string): ProgressSummary => ({
   dueCount: selectDueReviewCards(progresses, today).length,

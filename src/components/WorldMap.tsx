@@ -1,4 +1,4 @@
-import world from '@svg-maps/world'
+import { chinaRegions, mapViewBox, shapes } from '../data/map-shapes'
 import { ChevronRight, Info, Minus, Plus, Scan, Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from 'react-zoom-pan-pinch'
@@ -7,12 +7,6 @@ import { localFlag } from '../data/flags'
 import type { CardProgress } from '../domain/progress'
 
 const byCode = new Map(countries.map(c => [c.code.toLowerCase(), c]))
-const chinaRegions: Record<string, string> = {
-  tw: '中国台湾',
-  hk: '中国香港',
-  mo: '中国澳门',
-}
-const shapes: { id: string; path: string }[] = world.locations
 type View = { scale: number; positionX: number; positionY: number }
 
 export default function WorldMap({ destination, cards, mastered, initialFocus, initialQuery, initial, onViewChange, onSelectionChange, open }: {
@@ -88,9 +82,9 @@ export default function WorldMap({ destination, cards, mastered, initialFocus, i
         onPanning={() => { dragged.current = true }}
         onPinchStart={() => { dragged.current = true }}>
         <TransformComponent wrapperStyle={{ width: '100%', height: '100%' }} contentStyle={{ width: '100%', height: '100%' }}>
-          <svg ref={drawing} strokeWidth={1.2 / initial.scale} width="100%" height="100%" viewBox={world.viewBox} aria-label="国家和地区分布">
-            {shapes.map(({id,path}) => {
-              const c = byCode.get(chinaRegions[id] ? 'cn' : id)
+          <svg ref={drawing} strokeWidth={1.2 / initial.scale} width="100%" height="100%" viewBox={mapViewBox} aria-label="国家和地区分布">
+            {shapes.map(({id,path,code}) => {
+              const c = byCode.get(code.toLowerCase())
               const label = chinaRegions[id] ?? c?.name
               return c ? <path key={id} id={'land-' + id.toUpperCase()} d={path} data-country={c.code} data-state={status(c)}
                 aria-label={label} aria-pressed={focus?.id === c.id} role="button" tabIndex={0}

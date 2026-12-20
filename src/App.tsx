@@ -1,7 +1,6 @@
-import { Atlas } from './components/Atlas'
 import { StudyCard } from '@/components/StudyCard'
 import { ChevronLeft, ArrowUpRight, BookOpen, BookOpenText, CalendarCheck, Globe2, RotateCcw } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { CountryCard } from '@/components/CountryCard'
 import { StudyPlan } from '@/components/StudyPlan'
 import { HomeFlag } from '@/components/HomeFlag'
@@ -16,23 +15,26 @@ import {
   summarizeProgress,
   type CardProgress,
 } from '@/domain/progress'
-import { loadDailyLimit, saveDailyLimit, loadProgress, resetProgress } from '@/domain/storage'
-import { clearActivityDates, clearMissedDates, loadActivityDates, loadMissedDates, loadTestDate, nextDate, saveActivityDates, saveMissedDates, saveTestDate, TEST_START_DATE } from '@/domain/calendar'
+import { loadDailyLimit, saveDailyLimit } from '@/domain/storage'
+import { closePastDays, localDate, loadActivityDates, loadMissedDates, saveActivityDates } from '@/domain/calendar'
 import { database, migrateLegacyProgress } from '@/domain/database'
 import { createKnowledgeProgress, recordKnowledgeResult, type KnowledgeProgress, type ReviewAnswer } from '@/domain/knowledge'
 import { QuizCard } from '@/components/QuizCard'
 import { buildReviewQueue, recordRound, type ScheduledQuestion } from '@/domain/review-queue'
 
+const Atlas = lazy(() => import('./components/Atlas').then(module => ({ default: module.Atlas })))
+
 type Screen = 'home' | 'study' | 'review' | 'plan' | 'atlas'
 
 export default function App() {
-  const [progress, setProgress] = useState<CardProgress[]>(loadProgress)
+  const [progress, setProgress] = useState<CardProgress[]>([])
   const [screen, setScreen] = useState<Screen>('home')
   const [dailyLimit, setDailyLimit] = useState(loadDailyLimit)
   const [studyHold, setStudyHold] = useState<string | null>(null)
   const [turn, setTurn] = useState(0)
   const [served, setServed] = useState<string[]>([])
-  const [day, setDay] = useState(loadTestDate)
+  const [day, setDay] = useState(localDate)
+  const [loaded, setLoaded] = useState(false)
   const [activityDates, setActivityDates] = useState(loadActivityDates)
   const [missedDates, setMissedDates] = useState(loadMissedDates)
   const [review, setReview] = useState<ScheduledQuestion[]>([])
@@ -40,18 +42,25 @@ export default function App() {
   const [reviewHold, setReviewHold] = useState<{ id: string; mode: 'details' | 'recap'; mistaken?: Country } | null>(null)
   const [knowledge, setKnowledge] = useState<KnowledgeProgress[]>([])
   const [storageError, setStorageError] = useState(false)
+  const [retryLoad, setRetryLoad] = useState(0)
+  const [unsaved, setUnsaved] = useState<CardProgress | null>(null)
+  const [savingStudy, setSavingStudy] = useState(false)
   const [savingReview, setSavingReview] = useState(false)
   useEffect(() => {
+    let active = true
     const load = async () => {
       try {
         await migrateLegacyProgress(database)
         const [cards, points] = await Promise.all([database.cardProgress.toArray(), database.knowledgeProgress.toArray()])
-        setProgress((current) => [...cards.filter((card) => !current.some((item) => item.countryId === card.countryId)), ...current])
+        if (!active) return
+        setProgress(cards)
         setKnowledge(points)
-      } catch { setStorageError(true) }
+        setLoaded(true)
+      } catch { if (active) setStorageError(true) }
     }
     void load()
-  }, [])
+    return () => { active = false }
+  }, [retryLoad])
   const byId = useMemo(() => new Map(countries.map((country) => [country.id, country])), [])
   const entries = countries.map(
     (country) => progress.find((item) => item.countryId === country.id) ?? createCardProgress(country.id),
@@ -101,14 +110,22 @@ export default function App() {
       setKnowledge((items) => [...items.filter((item) => item.countryId !== country.id), ...points])
       const dates = [...new Set([...activityDates, day])]
       setActivityDates(dates)
-      saveActivityDates(dates)
-      setStorageError(false)
+      setStorageError(!saveActivityDates(dates))
     } catch { setStorageError(true) } finally { setSavingReview(false) }
   }
 
   const advanceStudy = () => {
     setStudyHold(null)
     setTurn(value => value + 1)
+  }
+
+  const persistStudy = async (card: CardProgress) => {
+    setSavingStudy(true)
+    try {
+      await database.cardProgress.put(card)
+      setUnsaved(null)
+    } catch { setUnsaved(card) }
+    finally { setSavingStudy(false) }
   }
 
   const recordStudy = (result: boolean | 'peek' | 'familiar') => {
@@ -121,52 +138,66 @@ export default function App() {
     else setStudyHold(old.countryId)
     setProgress(items => [...items.filter(item => item.countryId !== next.countryId), next])
     setServed((ids) => [...ids.filter((id) => id !== next.countryId), next.countryId])
-    void database.cardProgress.put(next).catch(() => setStorageError(true))
+    void persistStudy(next)
     const dates = [...new Set([...activityDates, day])]
     setActivityDates(dates)
-    saveActivityDates(dates)
+    setStorageError(!saveActivityDates(dates))
   }
 
-  const reset = () => {
-    if (window.confirm('确定要清除所有本地学习进度吗？')) {
-      void database.transaction('rw', database.cardProgress, database.knowledgeProgress, async () => {
-        await database.cardProgress.clear()
-        await database.knowledgeProgress.clear()
-      }).catch(() => setStorageError(true))
-      resetProgress()
-      setKnowledge([])
-      clearActivityDates()
-      clearMissedDates()
-      setActivityDates([])
-      setMissedDates([])
+  const refreshDay = useEffectEvent(() => {
+    const today = localDate()
+    if (!loaded || savingReview || savingStudy || unsaved) return
+    if (today !== day) {
       advanceStudy()
-      setDay(TEST_START_DATE)
-      saveTestDate(TEST_START_DATE)
-      setProgress([])
-      setReviewHold(null)
-      setReview([])
-      setReviewIndex(0)
       setServed([])
-      setScreen('home')
+      setDay(today)
+      if (screen === 'review') prepareReview(today)
     }
-  }
+    try {
+      setMissedDates(closePastDays(today, dailyLimit, progress.map(card => card.learningCompletedDate)))
+    } catch { setStorageError(true) }
+  })
 
-  if (screen === 'atlas') return <Atlas entries={entries} knowledge={knowledge} onBack={() => setScreen('home')} />
+  useEffect(() => {
+    let timer: number
+    function sync() {
+      window.clearTimeout(timer)
+      refreshDay()
+      const now = new Date()
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+      timer = window.setTimeout(sync, midnight.getTime() - now.getTime() + 50)
+    }
+    sync()
+    window.addEventListener('focus', sync)
+    window.addEventListener('pageshow', sync)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('focus', sync)
+      window.removeEventListener('pageshow', sync)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [loaded, savingReview, savingStudy, unsaved])
+
+  if (!loaded) return <main className="recovery">
+    {storageError ? <>
+      <h1>无法读取学习记录</h1>
+      <p role="alert">请检查浏览器是否允许本站存储数据。为保护已有进度，暂时停止写入。</p>
+      <button onClick={() => { setStorageError(false); setRetryLoad(n => n + 1) }}>重新读取</button>
+    </> : <p role="status">正在读取学习记录…</p>}
+  </main>
+  if (screen === 'atlas') return <Suspense fallback={<p className="p-6 text-forest" role="status">正在打开图鉴…</p>}><Atlas entries={entries} knowledge={knowledge} onBack={() => setScreen('home')} /></Suspense>
 
   return (
     <main id="top" className={screen === 'home' ? 'terra-home text-ink' : screen === 'plan' ? 'min-h-screen bg-paper text-ink' : 'session-screen'}>
-      <div className={screen === 'home' ? 'terra-home-shell' : screen === 'plan' ? 'mx-auto w-full max-w-5xl px-4 pb-4 pt-5 sm:px-6 sm:pt-8' : 'session-shell'}>
-        {screen !== 'plan' && <header className={screen === 'home' ? 'terra-home-header' : 'session-tools'}>
-          {screen === 'home' && <a className="flex items-center gap-2 font-black tracking-tight text-forest" href="#top">
+      <div className={screen === 'home' ? 'terra-home-shell' : screen === 'plan' ? 'plan-shell mx-auto w-full max-w-5xl px-4 pb-4 pt-5 sm:px-6 sm:pt-8' : 'session-shell'}>
+        {screen === 'home' && <header className="terra-home-header">
+          <a className="flex items-center gap-2 font-black tracking-tight text-forest" href="#top">
             <span className="grid size-10 place-items-center rounded-full bg-forest text-white" aria-hidden="true">
               <Globe2 className="size-5" />
             </span>
             <h1 className="text-xl">TerraMind</h1>
-          </a>}
-          <Button className={`px-3 py-2 text-xs sm:text-sm ${screen === 'home' ? 'terra-reset' : ''}`} variant="ghost" disabled={savingReview} onClick={reset}>
-            <RotateCcw className="mr-1.5 size-4" aria-hidden="true" />
-            重置进度
-          </Button>
+          </a>
         </header>}
 
         {screen === 'plan' ? <StudyPlan
@@ -179,7 +210,7 @@ export default function App() {
           day={day}
           activityDates={calendarDates}
           missedDates={missedDates}
-          onChange={(value) => { setDailyLimit(value); saveDailyLimit(value) }}
+          onChange={(value) => { if (saveDailyLimit(value)) { setDailyLimit(value); setStorageError(false) } else setStorageError(true) }}
           onBack={() => setScreen('home')}
         /> : screen === 'home' ? (
           <>
@@ -206,9 +237,9 @@ export default function App() {
             </nav>
           </>
         ) : (
-          <section className="session-page">
+          <section className="session-page" inert={savingStudy || !!unsaved}>
             <div className="session-nav">
-            <Button aria-label="返回主页" className="-ml-3" variant="ghost" disabled={savingReview} onClick={() => setScreen('home')}>
+            <Button aria-label="返回主页" className="-ml-3" variant="ghost" disabled={savingReview || savingStudy} onClick={() => setScreen('home')}>
               <ChevronLeft size={24} aria-hidden="true" />
             </Button>
             {screen === 'study' && dailyLimit !== null && (
@@ -235,23 +266,12 @@ export default function App() {
             )}
           </section>
         )}
-        {screen !== 'plan' && <div className={screen === 'home' ? 'terra-test-date' : 'session-date'}>
-          <span>测试日期：{day}</span>
-          <Button variant="secondary" disabled={savingReview} onClick={() => {
-            if (dailyLimit !== null && completedToday < dailyLimit) {
-              const missed = [...new Set([...missedDates, day])]
-              setMissedDates(missed)
-              saveMissedDates(missed)
-            }
-            const next = nextDate(day)
-            advanceStudy()
-            setDay(next)
-            saveTestDate(next)
-            setServed([])
-            if (screen === 'review') prepareReview(next)
-          }}>下一天</Button>
+        {unsaved && <div className="recovery save-failure" role="alertdialog" aria-label="保存失败">
+          <h2>本次学习尚未保存</h2>
+          <p>请检查设备剩余空间，再重试。关闭页面会丢失这次操作。</p>
+          <button disabled={savingStudy} onClick={() => void persistStudy(unsaved)}>重新保存</button>
         </div>}
-        {storageError && <p role="alert" className="mt-3 text-center text-sm text-[#b2443e]">学习记录暂时无法保存到此设备。</p>}
+        {storageError && <p role="alert" className="mt-3 text-center text-sm text-[#b2443e]">部分数据未能保存，请检查存储权限或剩余空间后重试。</p>}
       </div>
     </main>
   )

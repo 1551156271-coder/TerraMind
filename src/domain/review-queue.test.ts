@@ -60,3 +60,29 @@ it('avoids a boundary repeat even when shuffling reverses two countries', () => 
   expect(queue.map(q => q.countryId)).toEqual(['japan', 'france', 'japan', 'france', 'japan', 'france'])
   expect(queue.map(q => q.topic)).toEqual(['flag', 'flag', 'capital', 'language', 'region', 'region'])
 })
+
+it('starts three fresh rounds after a long absence even after an unfinished day', () => {
+  const partial = recordRound(cards[0], false, day, 1)
+  const later = '2028-02-29'
+  const queue = buildReviewQueue([partial], byId, later)
+  expect(queue.map(q => q.round)).toEqual([1,2,3])
+  const done = queue.reduce((card,q) => recordRound(card,true,later,q.round),partial)
+  expect(done).toMatchObject({ successfulReviews: 1, nextReviewDate: '2028-03-03' })
+})
+
+it('resets after repeated misses and rejects skipped rounds', () => {
+  let card: ReturnType<typeof recordRound> = { ...cards[0], reviewLevel: 5 }
+  for (const [date,next] of [['2026-12-31','2027-01-01'],['2027-01-01','2027-01-02']]) {
+    for (const round of [1,2,3]) card = recordRound(card,false,date,round)
+    expect(card).toMatchObject({reviewLevel: 0, successfulReviews: 0, nextReviewDate: next})
+  }
+  expect(() => recordRound(card,true,'2027-01-02',2)).toThrow()
+})
+
+it('schedules an ungraded round tomorrow without changing mastery', () => {
+  const first = recordRound({ ...cards[0], reviewLevel: 3 }, true, day, 1)
+  const peek = recordRound(first, 'peek', day, 2)
+  expect(recordRound(peek, true, day, 3)).toMatchObject({
+    reviewLevel: 3, successfulReviews: 0, nextReviewDate: '2026-01-02',
+  })
+})

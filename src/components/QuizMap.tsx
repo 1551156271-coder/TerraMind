@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Minus, Plus, Scan } from 'lucide-react'
-import world from '@svg-maps/world'
+import { shapes } from '../data/map-shapes'
 import type { Country } from '../data/countries'
 import { letters, pointFor } from '../domain/review-quiz'
-
-const shapes: {id: string; path: string}[] = world.locations
 
 type MapProps = { country: Country } & ({
   pins?: never
@@ -36,8 +34,7 @@ export default function QuizMap({ country, pins, answer, selected, choose }: Map
       point: pointFor(target), result: result(i),
       pick: pins && selected === null ? () => choose(letters[i]) : undefined,
     }))} multiple={!!pins}>
-    {shapes.map(({id,path}) => {
-      const code = ['tw','hk','mo'].includes(id) ? 'CN' : id.toUpperCase()
+    {shapes.map(({id,path,code}) => {
       const index = targets.findIndex(item => item.code === code)
       return <path key={id} d={path} data-marked={index >= 0} data-result={result(index)} />
     })}

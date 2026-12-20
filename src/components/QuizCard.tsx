@@ -51,14 +51,16 @@ export function QuizCard({ country, topic, mapMode, selfCheck, progress, onClose
     return () => window.clearTimeout(timer)
   }, [showDetails])
 
+  if (imageFailed) return <article className="country-card review-quiz">
+    <p role="alert">国旗未能加载，本题尚未计分。</p>
+    <div className="session-actions"><button onClick={() => setImageFailed(false)}>重新加载</button></div>
+  </article>
   return <article className="country-card review-quiz" data-result={selected === null ? undefined : peeked ? 'peek' : correct ? 'correct' : 'incorrect'}>
     <span className="eyebrow">复习 · {progress} · {mapMode ? "地图 · " : ""}{quizLabels[topic]}</span>
     <h2 className="mt-5">{selfCheck ? '这是哪个国家或地区？' : question.prompt}</h2>
     <Suspense fallback={<div className="quiz-map grid place-items-center" style={{aspectRatio: 1.5}}>地图加载中…</div>}>
     {mapMode && <QuizMap country={country} pins={question.pins} answer={question.answer} selected={selected} choose={setSelected} />}
-    {topic === 'flag' && (imageFailed
-      ? <p className="mt-5 text-6xl" role="img" aria-label="待辨认的国旗">{String.fromCodePoint(...[...country.code].map((letter) => 127397 + letter.charCodeAt(0)))}</p>
-      : <img className="flag mx-auto mt-5" src={localFlag(country)} alt="待辨认的国旗" onError={() => setImageFailed(true)} />)}
+    {topic === 'flag' && <img className="flag mx-auto mt-5" src={localFlag(country)} alt="待辨认的国旗" onError={() => setImageFailed(true)} />}
     {selfCheck ? <>
       <div className="study-hint" aria-live="polite">
         {forgotten

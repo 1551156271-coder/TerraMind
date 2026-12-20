@@ -1,7 +1,7 @@
-import dunes from './assets/landscapes/dunes.png'
-import marsh from './assets/landscapes/marsh.png'
-import terraces from './assets/landscapes/terraces.png'
-import volcano from './assets/landscapes/volcano.png'
+import dunes from './assets/landscapes/dunes.webp'
+import marsh from './assets/landscapes/marsh.webp'
+import terraces from './assets/landscapes/terraces.webp'
+import volcano from './assets/landscapes/volcano.webp'
 
 const landscapes = { dunes, marsh, terraces, volcano }
 const names = Object.keys(landscapes) as (keyof typeof landscapes)[]

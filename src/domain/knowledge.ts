@@ -1,3 +1,4 @@
+import { addDays } from './calendar'
 export const LEGACY_KNOWLEDGE_KEYS = ['flag', 'capital', 'language'] as const
 export const KNOWLEDGE_KEYS = [...LEGACY_KNOWLEDGE_KEYS, 'population', 'region'] as const
 export type KnowledgeKey = (typeof KNOWLEDGE_KEYS)[number]
@@ -21,11 +22,6 @@ export interface KnowledgeProgress {
 
 export const REVIEW_INTERVALS = [1, 3, 7, 14, 30, 60] as const
 
-const addDays = (date: string, days: number) => {
-  const value = new Date(`${date}T12:00:00`)
-  value.setDate(value.getDate() + days)
-  return value.toISOString().slice(0, 10)
-}
 
 export const createKnowledgeProgress = (countryId: string, knowledgeKey: KnowledgeKey): KnowledgeProgress => ({
   id: `${countryId}:${knowledgeKey}`,

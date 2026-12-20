@@ -10,8 +10,8 @@ export const loadDailyLimit = (): number | null => {
   } catch { return 5 }
 }
 
-export const saveDailyLimit = (value: number | null): void => {
-  try { window.localStorage.setItem('terramind-daily-limit', value === null ? 'free' : String(value)) } catch { /* Session remains usable. */ }
+export const saveDailyLimit = (value: number | null): boolean => {
+  try { window.localStorage.setItem('terramind-daily-limit', value === null ? 'free' : String(value)); return true } catch { return false }
 }
 
 const isProgress = (value: unknown): value is CardProgress => {
@@ -37,14 +37,6 @@ export const loadProgress = (storage: Storage = window.localStorage): CardProgre
 export const saveProgress = (progress: CardProgress[], storage: Storage = window.localStorage): void => {
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(progress))
-  } catch {
-    // The app remains usable when browser storage is unavailable.
-  }
-}
-
-export const resetProgress = (storage: Storage = window.localStorage): void => {
-  try {
-    storage.removeItem(STORAGE_KEY)
   } catch {
     // The app remains usable when browser storage is unavailable.
   }

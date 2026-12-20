@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { ChevronLeft, X, BookOpen, Globe2, RotateCcw, Target, TrendingUp } from 'lucide-react'
 import { LearningCalendar } from './LearningCalendar'
 import { expectedFinish } from '../domain/calendar'
-import watershed from '../assets/terra-watershed.jpg'
+import watershed from '../assets/terra-watershed.webp'
 
 type StudyPlanProps = {
   limit: number | null
@@ -19,6 +19,7 @@ type StudyPlanProps = {
 }
 
 export function StudyPlan({ limit, completed, total, learned, reviewedToday, due, day, activityDates, missedDates, onChange, onBack }: StudyPlanProps) {
+  const privacy = useRef<HTMLDialogElement>(null)
   const sheet = useRef<HTMLDialogElement>(null)
   const wheel = useRef<HTMLDivElement>(null)
   const [draft, setDraft] = useState(limit ?? 5)
@@ -88,6 +89,22 @@ export function StudyPlan({ limit, completed, total, learned, reviewedToday, due
         <h2 id="plan-calendar-title">日历</h2>
         <div className="study-plan-card"><LearningCalendar day={day} activityDates={activityDates} missedDates={missedDates} /></div>
       </section>
+      <button className="privacy-link" onClick={() => privacy.current?.showModal()}>隐私政策</button>
+      <dialog ref={privacy} aria-labelledby="privacy-heading" className="calendar-page">
+        <div className="calendar-content privacy-copy">
+          <header className="study-plan-header">
+            <button className="plan-back" aria-label="返回学习计划" onClick={() => privacy.current?.close()}><ChevronLeft /></button>
+            <h2 id="privacy-heading">隐私政策</h2>
+          </header>
+          <p>TerraMind 无需注册。学习记录保存在当前设备的浏览器中，应用不会将你的答题记录上传到服务器。</p>
+          <h3>本机保存了什么</h3>
+          <p>IndexedDB 保存学习进度、各知识点的答题统计、复习轮次和下次复习日期。本地存储记录学习计划和日历。当前会话会记住所选壁纸。应用读取设备日期来安排复习。</p>
+          <h3>离线使用和网络请求</h3>
+          <p>浏览器可以缓存应用、国旗、地图和国家资料。下载或更新资源时，托管服务可能记录 IP 地址、访问时间和请求路径。主动打开外交部资料等外部链接后，访问由对应网站的隐私政策管理。</p>
+          <h3>保留与删除</h3>
+          <p>记录不会自动跨设备、浏览器或网址同步。你可以在浏览器的网站设置中清除此站点的数据。清除后学习进度无法恢复。隐私浏览结束或设备存储不足时，浏览器也可能删除数据。</p>
+        </div>
+      </dialog>
     <dialog ref={sheet} className="goal-sheet" aria-labelledby="goal-title">
       <header>
         <h2 id="goal-title">制定学习计划</h2>

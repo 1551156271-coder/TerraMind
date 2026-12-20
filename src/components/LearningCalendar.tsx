@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
-import { localDate } from '../domain/progress'
+import { localDate } from '../domain/calendar'
 
 export function LearningCalendar({ day, activityDates, missedDates }: { day: string; activityDates: string[]; missedDates: string[] }) {
   const dialog = useRef<HTMLDialogElement>(null)
