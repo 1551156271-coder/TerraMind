@@ -35,7 +35,7 @@ export function reviewQuiz(country: Country, topic: KnowledgeKey, mode?: MapMode
     const pins = locationChoices(country)
     return {
       knowledgeKey: topic, pins, options: letters, answer: letters[pins.indexOf(country)],
-      prompt: '“' + country.name + '”在地图上的哪个位置？',
+      prompt: country.name + '在地图上的哪个位置？',
     }
   }
   if (mode === 'name') {
@@ -46,8 +46,8 @@ export function reviewQuiz(country: Country, topic: KnowledgeKey, mode?: MapMode
     }
   }
   const question = buildQuiz(country, topic, countries)
-  if (mode === 'capital') question.prompt = '地图标记处的首都或行政中心是？'
-  if (mode === 'language') question.prompt = '地图标记处对应哪组语言？'
+  if (mode === 'capital') question.prompt = '地图标记的国家或地区的首都或行政中心是哪里？'
+  if (mode === 'language') question.prompt = '地图标记的国家或地区主要使用什么语言？'
   if (topic === 'flag') question.options = flagChoices(country).map(c => c.name)
   return question
 }

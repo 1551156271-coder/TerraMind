@@ -40,7 +40,7 @@ beforeEach(async () => {
 it('marks a familiar country complete without flipping and advances the study queue', async () => {
   const user = userEvent.setup()
   await openApp()
-  await user.click(screen.getByRole('button', { name: /学习新国家/ }))
+  await user.click(screen.getByRole('button', { name: /^学习，/ }))
   const first = screen.getByAltText('待辨认的国旗').getAttribute('src')
   await user.click(screen.getByRole('button', { name: '这张卡我已熟悉' }))
   expect(screen.getByRole('status')).toHaveTextContent('1/5')
@@ -80,16 +80,17 @@ it('shows only card entrances and records learning on the local calendar across 
   await openApp()
   expect(screen.queryByText(/测试日期/)).toBeNull()
   expect(screen.queryByRole('button', { name: '开始学习' })).not.toBeInTheDocument()
-  expect(screen.queryByText('今日待复习')).not.toBeInTheDocument()
+  expect(screen.getByText('Learn').closest('button')?.textContent).toBe('Learn5')
+  expect(screen.getByText('Review').closest('button')?.textContent).toBe('Review0')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-  expect(screen.getByRole('button', { name: /学习新国家今日还需学习 5 张卡片/ })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: /复习已学国家今日待复习 0 张卡片/ })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^学习，今日还需学习 5 个国家/ })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^复习，今日待复习 0 个国家/ })).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: '学习计划' }))
   await user.click(screen.getByRole('button', { name: '学习日历' }))
   expect(screen.getByLabelText('2026-01-01 未学习')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: '关闭' }))
   await user.click(screen.getByRole('button', { name: '返回主页' }))
-  await user.click(screen.getByRole('button', { name: /学习新国家/ }))
+  await user.click(screen.getByRole('button', { name: /^学习，/ }))
   for (let i = 0; i < 3; i++) {
     await user.click(screen.getByRole('button', { name: '认识' }))
     await user.click(screen.getByRole('button', { name: '下一个' }))
@@ -111,7 +112,7 @@ it('does not mark a completed plan or a free-learning day as missed', async () =
   const user = userEvent.setup()
   localStorage.setItem('terramind-daily-limit', '1')
   await openApp()
-  await user.click(screen.getByRole('button', { name: /学习新国家/ }))
+  await user.click(screen.getByRole('button', { name: /^学习，/ }))
   for (let i = 0; i < 3; i++) {
     await user.click(screen.getByRole('button', { name: '认识' }))
     await user.click(screen.getByRole('button', { name: '下一个' }))
@@ -133,7 +134,7 @@ it('persists free learning and allows a new card after a previous daily quota wa
   const user = userEvent.setup()
   localStorage.setItem('terramind-daily-limit', '1')
   const view = await openApp()
-  await user.click(screen.getByRole('button', { name: /学习新国家/ }))
+  await user.click(screen.getByRole('button', { name: /^学习，/ }))
   for (let i = 0; i < 3; i++) {
     await user.click(screen.getByRole('button', { name: '认识' }))
     await user.click(screen.getByRole('button', { name: '下一个' }))
@@ -149,7 +150,7 @@ it('persists free learning and allows a new card after a previous daily quota wa
   await user.click(screen.getByRole('button', { name: '学习计划' }))
   expect(screen.getByText('自由学，不设每日计划')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: '返回主页' }))
-  await user.click(screen.getByRole('button', { name: /学习新国家/ }))
+  await user.click(screen.getByRole('button', { name: /^学习，/ }))
   expect(screen.getByRole('button', { name: '不认识' })).toBeInTheDocument()
   expect(screen.queryByRole('status', { name: '今日学习完成进度' })).not.toBeInTheDocument()
 })
@@ -160,11 +161,11 @@ it('rotates feedback cards and preserves a custom daily quota across reloads', a
   await user.click(screen.getByRole('button', { name: '学习计划' }))
   await user.click(screen.getByRole('button', { name: '调整计划' }))
   expect(screen.getByText('预计 2026年2月9日 学完')).toBeInTheDocument()
-  await user.click(screen.getByRole('option', { name: '2 张卡片' }))
+  await user.click(screen.getByRole('option', { name: '2 个国家' }))
   expect(screen.getByText('预计 2026年4月9日 学完')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: '确认' }))
   await user.click(screen.getByRole('button', { name: '返回主页' }))
-  await user.click(screen.getByRole('button', { name: /学习新国家/ }))
+  await user.click(screen.getByRole('button', { name: /^学习，/ }))
   const first = screen.getByAltText('待辨认的国旗').getAttribute('src')
   expect(screen.getByRole('status')).toHaveTextContent('0/2')
   expect(screen.getByRole('img', { name: '学习进度：0/3' })).toBeInTheDocument()
@@ -179,15 +180,15 @@ it('rotates feedback cards and preserves a custom daily quota across reloads', a
     await user.click(screen.getByRole('button', { name: '认识' }))
     await user.click(screen.getByRole('button', { name: '下一个' }))
   }
-  expect(screen.getByRole('heading', { name: '今天的新卡片完成了！' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: '今天的学习完成了！' })).toBeInTheDocument()
   expect(screen.getByRole('status')).toHaveTextContent('2/2')
   view.unmount()
   await openApp()
   await user.click(screen.getByRole('button', { name: '学习计划' }))
-  expect(screen.getByText('每日新学 2 张卡片')).toBeInTheDocument()
+  expect(screen.getByText('每日新学 2 个国家')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: '返回主页' }))
-  await user.click(screen.getByRole('button', { name: /学习新国家/ }))
-  await waitFor(() => expect(screen.getByRole('heading', { name: '今天的新卡片完成了！' })).toBeInTheDocument())
+  await user.click(screen.getByRole('button', { name: /^学习，/ }))
+  await waitFor(() => expect(screen.getByRole('heading', { name: '今天的学习完成了！' })).toBeInTheDocument())
 })
 
 it('places a country in tomorrow’s review queue after three learning passes', async () => {
@@ -195,14 +196,14 @@ it('places a country in tomorrow’s review queue after three learning passes', 
   const user = userEvent.setup()
   localStorage.setItem('terramind-daily-limit', '1')
   await openApp()
-  await user.click(screen.getByRole('button', { name: /学习新国家/ }))
+  await user.click(screen.getByRole('button', { name: /^学习，/ }))
   for (let pass = 0; pass < 3; pass++) {
     await user.click(screen.getByRole('button', { name: '认识' }))
     await user.click(screen.getByRole('button', { name: '下一个' }))
   }
   nextDay()
   await user.click(screen.getByRole('button', { name: '返回主页' }))
-  await user.click(screen.getByRole('button', { name: /复习已学国家/ }))
+  await user.click(screen.getByRole('button', { name: /^复习，/ }))
 
   expect(screen.getByRole('heading', { name: '这面国旗属于哪个国家或地区？' })).toBeInTheDocument()
 })
@@ -214,13 +215,13 @@ it('saves each answer and brings a missed country back for three new draws tomor
     { countryId: 'france', status: 'review', consecutiveSuccesses: 3, reviewLevel: 0, nextReviewDate: '2026-01-01', successfulReviews: 0, lastStudiedDate: '2025-12-31' },
   ])
   await openApp()
-  await waitFor(() => expect(screen.getByRole('button', { name: /复习已学国家今日待复习 1 张卡片/ })).toBeInTheDocument())
-  await user.click(screen.getByRole('button', { name: /复习已学国家/ }))
+  await waitFor(() => expect(screen.getByRole('button', { name: /^复习，今日待复习 1 个国家/ })).toBeInTheDocument())
+  await user.click(screen.getByRole('button', { name: /^复习，/ }))
   await user.click(screen.getByRole('button', { name: '法国' }))
   expect(screen.getByRole('article')).toHaveAttribute('data-result', 'correct')
   expect(screen.getByRole('button', { name: '法国' })).toHaveAttribute('data-result', 'correct')
   await user.click(await screen.findByRole('button', { name: '下一个' }))
-  await screen.findByRole('heading', { name: '“法国”的首都是？' })
+  await screen.findByRole('heading', { name: '法国的首都是哪里？' })
   const wrong = within(screen.getByRole('article')).getAllByRole('button').find((button) => button.textContent !== '巴黎')!
   await user.click(wrong)
   expect(screen.getByRole('article')).toHaveAttribute('data-result', 'incorrect')
@@ -239,7 +240,7 @@ it('saves each answer and brings a missed country back for three new draws tomor
   expect(await database.cardProgress.get('france')).toMatchObject({ nextReviewDate: '2026-01-02' })
   expect(screen.getByText('今天的复习完成了！')).toBeInTheDocument()
   nextDay()
-  expect(screen.getByRole('heading', { name: '“法国”的首都是？' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: '法国的首都是哪里？' })).toBeInTheDocument()
 })
 
 it('opens the existing country learning flow from the home page entry action', async () => {
@@ -249,7 +250,7 @@ it('opens the existing country learning flow from the home page entry action', a
 
   expect(screen.getByRole('heading', { name: 'TerraMind' })).toBeInTheDocument()
 
-  await user.click(screen.getByRole('button', { name: /学习新国家/ }))
+  await user.click(screen.getByRole('button', { name: /^学习，/ }))
   await user.click(screen.getByRole('button', { name: '不认识' }))
 
   expect(screen.getByRole('button', { name: '下一个' })).toBeInTheDocument()
@@ -259,7 +260,7 @@ it('opens the existing review flow from the home page entry action', async () =>
   const user = userEvent.setup()
 
   await openApp()
-  await user.click(screen.getByRole('button', { name: /复习已学国家/ }))
+  await user.click(screen.getByRole('button', { name: /^复习，/ }))
 
   expect(screen.getByRole('heading', { name: '今天的复习完成了！' })).toBeInTheDocument()
 })
@@ -271,14 +272,14 @@ it('interleaves different countries before returning to the same country', async
   const random = vi.spyOn(Math, 'random').mockReturnValue(0)
   try {
     await openApp()
-    await user.click(await screen.findByRole('button', { name: /复习已学国家今日待复习 2 张卡片/ }))
+    await user.click(await screen.findByRole('button', { name: /^复习，今日待复习 2 个国家/ }))
     expect(screen.getByRole('img').getAttribute('src')).toContain('/jp.png')
     await user.click(screen.getByRole('button', { name: '日本' }))
     await user.click(await screen.findByRole('button', { name: '下一个' }))
     await waitFor(() => expect(screen.getByRole('img').getAttribute('src')).toContain('/fr.png'))
     expect(await database.knowledgeProgress.get('japan:flag')).toMatchObject({ correctCount: 1 })
     await user.click(screen.getByRole('button', { name: '返回主页' }))
-    await user.click(screen.getByRole('button', { name: /复习已学国家/ }))
+    await user.click(screen.getByRole('button', { name: /^复习，/ }))
     expect(screen.getByRole('img').getAttribute('src')).toContain('/fr.png')
   } finally { random.mockRestore() }
 })
@@ -288,7 +289,7 @@ it('keeps standalone capital quiz out of study', async () => {
   await openApp()
 
   expect(screen.queryByRole('button', { name: '开始首都测试' })).not.toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: /学习新国家/ }))
+  await user.click(screen.getByRole('button', { name: /^学习，/ }))
   await user.click(screen.getByRole('button', { name: '不认识' }))
   expect(screen.queryByRole('button', { name: '测一测' })).not.toBeInTheDocument()
 })
@@ -296,7 +297,7 @@ it('keeps standalone capital quiz out of study', async () => {
 it('keeps test controls out of study and review', async () => {
   const user = userEvent.setup()
   await openApp()
-  for (const name of [/学习新国家/, /复习已学国家/]) {
+  for (const name of [/^学习，/, /^复习，/]) {
     await user.click(screen.getByRole('button', { name }))
     expect(screen.queryByText(/测试日期|下一天|重置进度/)).toBeNull()
     await user.click(screen.getByRole('button', { name: '返回主页' }))
@@ -336,7 +337,7 @@ it('starts with self-assessment, preserves progress on peek and resets a miss be
   localStorage.setItem('terramind-daily-limit', '1')
   await openApp()
   const click = async (name: string | RegExp) => user.click(screen.getByRole('button', { name }))
-  await click(/学习新国家/)
+  await click(/^学习，/)
   expect(screen.queryByText('法国')).not.toBeInTheDocument()
   await click('认识')
   expect(screen.getByText('巴黎')).toBeInTheDocument()
@@ -378,7 +379,7 @@ it('keeps the third correct choice visible until Next and schedules exactly one 
   const user = userEvent.setup()
   localStorage.setItem('terramind-daily-limit', '1')
   await openApp()
-  await user.click(screen.getByRole('button', { name: /学习新国家/ }))
+  await user.click(screen.getByRole('button', { name: /^学习，/ }))
   await user.click(screen.getByRole('button', { name: '认识' }))
   await user.click(screen.getByRole('button', { name: '下一个' }))
   await user.click(screen.getByRole('button', { name: '认识' }))
@@ -398,7 +399,7 @@ it('reveals a review answer without grading and schedules the country for tomorr
   await database.cardProgress.put({ countryId: 'france', status: 'review', consecutiveSuccesses: 3, reviewLevel: 2, nextReviewDate: '2026-01-01', successfulReviews: 2, lastStudiedDate: '2025-12-31' })
   await openApp()
   const click = async (name: string | RegExp) => user.click(await screen.findByRole('button', { name }))
-  await click(/复习已学国家今日待复习 1 张卡片/)
+  await click(/^复习，今日待复习 1 个国家/)
   await click('看答案')
   expect(screen.getByRole('button', { name: '法国' })).toHaveAttribute('data-result', 'correct')
   expect(screen.getByRole('button', { name: '法国' })).toBeDisabled()
@@ -428,7 +429,7 @@ it('supports independent self-check, capital and map draws', async () => {
   }
   await openApp()
   const click = async (name: string | RegExp) => user.click(await screen.findByRole('button', { name }))
-  await click(/复习已学国家今日待复习 1 张卡片/)
+  await click(/^复习，今日待复习 1 个国家/)
   expect(screen.getByRole('heading', { name: '这是哪个国家或地区？' })).toBeInTheDocument()
   expect(screen.getByRole('img', { name: '待辨认的国旗' })).toBeInTheDocument()
   await click('提示一下')
@@ -510,7 +511,7 @@ it('compares the actual mistaken flag and records one review miss', async () => 
   const user = userEvent.setup()
   await database.cardProgress.put({ countryId: 'france', status: 'review', consecutiveSuccesses: 3, reviewLevel: 0, nextReviewDate: '2026-01-01', successfulReviews: 0, lastStudiedDate: '2025-12-31' })
   await openApp()
-  await user.click(await screen.findByRole('button', { name: /复习已学国家今日待复习 1 张卡片/ }))
+  await user.click(await screen.findByRole('button', { name: /^复习，今日待复习 1 个国家/ }))
   const wrong = within(screen.getByRole('article')).getAllByRole('button').find(b => b.textContent !== '法国' && b.textContent !== '看答案')!
   await user.click(wrong)
   await user.click(screen.getByText('继续'))
@@ -531,7 +532,7 @@ it('recovers from a database read failure without overwriting existing progress'
 it('retries a failed flag and a failed write without scoring twice', async () => {
   const user = userEvent.setup()
   await openApp()
-  await user.click(screen.getByText('学习新国家'))
+  await user.click(screen.getByText('Learn'))
   fireEvent.error(screen.getByAltText('待辨认的国旗'))
   expect(await database.cardProgress.count()).toBe(0)
   await user.click(screen.getByText('重新加载'))
@@ -558,7 +559,7 @@ it('rolls back both stores on a failed review and retries once', async () => {
   const user = userEvent.setup()
   await database.cardProgress.put({ countryId: 'france', status: 'review', consecutiveSuccesses: 3, reviewLevel: 0, nextReviewDate: '2026-01-01', successfulReviews: 0, lastStudiedDate: '2025-12-31' })
   await openApp()
-  await user.click(screen.getByText('复习已学国家'))
+  await user.click(screen.getByText('Review'))
   vi.spyOn(database.cardProgress, 'put').mockRejectedValueOnce(new Error('write'))
   await user.click(screen.getByText('法国'))
   const retry = await screen.findByText('重试', {}, {timeout: 2500})

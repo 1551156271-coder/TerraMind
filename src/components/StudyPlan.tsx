@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react'
-import { ChevronLeft, X, BookOpen, Globe2, RotateCcw, Target, TrendingUp } from 'lucide-react'
+import { ChevronLeft, X, BookOpen, RotateCcw, Target, TrendingUp } from 'lucide-react'
 import { LearningCalendar } from './LearningCalendar'
 import { expectedFinish } from '../domain/calendar'
-import watershed from '../assets/terra-watershed.webp'
 
 type StudyPlanProps = {
   limit: number | null
@@ -54,22 +53,16 @@ export function StudyPlan({ limit, completed, total, learned, reviewedToday, due
         <h2 id="plan-overview-title">计划</h2>
         <div className="study-plan-card">
           <div className="study-plan-deck">
-            <div className="study-plan-cover">
-              <img src={watershed} alt="" />
-              <Globe2 size={23} aria-hidden="true" />
-            </div>
-            <div>
-              <h3>世界国家</h3>
-              <p>国旗、首都、语言、人口和地理位置</p>
-              <p className="study-plan-today">今日已完成 {completed} 张卡片</p>
-            </div>
+            <h3>世界国家</h3>
+            <p>国旗、首都、语言、人口和地理位置</p>
+            <p className="study-plan-today">今天新学了 {completed} 个国家</p>
           </div>
           <progress className="terra-plan-progress" aria-label="国家学习总进度" value={learned} max={total} />
-          <div className="study-plan-progress-caption"><span>已学习 {learned}</span><span>共 {total} 张卡片</span></div>
+          <div className="study-plan-progress-caption"><span>已学 {learned}</span><span>共 {total} 个国家和地区</span></div>
           <div className="study-plan-goal">
             <div>
-              <p>{limit === null ? '自由学，不设每日计划' : `每日新学 ${limit} 张卡片`}</p>
-              {limit !== null && <span>{completed >= limit ? '今日计划已完成' : `今日还需学习 ${limit - completed} 张卡片`}</span>}
+              <p>{limit === null ? '自由学，不设每日计划' : `每日新学 ${limit} 个国家`}</p>
+              {limit !== null && <span>{completed >= limit || learned >= total ? '今日计划已完成' : `今天还需学 ${Math.min(total - learned, limit - completed)} 个`}</span>}
             </div>
             <button type="button" onClick={openGoal}>{limit === null ? '制定计划' : '调整计划'}</button>
           </div>
@@ -81,7 +74,7 @@ export function StudyPlan({ limit, completed, total, learned, reviewedToday, due
         <dl className="study-plan-card study-plan-stats">
           {stats.map(({ label, value, icon: Icon }) => <div key={label}>
             <dt><Icon size={17} aria-hidden="true" />{label}</dt>
-            <dd>{value} <span>张卡片</span></dd>
+            <dd>{value}</dd>
           </div>)}
         </dl>
       </section>
@@ -128,10 +121,10 @@ export function StudyPlan({ limit, completed, total, learned, reviewedToday, due
             }}>
             {Array.from({ length: 100 }, (_, index) => index + 1).map(value =>
               <div role="option" key={value} id={`goal-${value}`} aria-selected={draft === value}
-                onClick={() => selectGoal(value)}>{value} <small>张卡片</small></div>)}
+                onClick={() => selectGoal(value)}>{value} <small>个国家</small></div>)}
           </div>
         </div>
-        <p aria-live="polite">{finish ? `预计 ${finish} 学完` : '已学完全部卡片'}</p>
+        <p aria-live="polite">{finish ? `预计 ${finish} 学完` : '已全部学完'}</p>
       </div>
       <button className="goal-confirm" onClick={() => save(draft)}>确认</button>
       <button className="goal-free" onClick={() => save(null)}>不设计划，我要自由学</button>

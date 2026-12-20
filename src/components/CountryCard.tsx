@@ -24,17 +24,19 @@ export function CountryCard({ country, mode, mistaken, successes = 0, onResult, 
   ]
   const rate = (answer: boolean | 'fuzzy') => { setRated(true); onResult?.(answer) }
 
-  return <article className="country-card relative">
-    <span className="eyebrow">{mode === 'study' ? '学习新卡片' : '到期复习'}</span>
+  return <article className="country-card relative" data-mode={mode}>
+    {mode === 'study' ? (
+      <div className="study-dots" role="img" aria-label={`学习进度：${Math.min(3, successes)}/3`}>
+        {[0, 1, 2].map(index => <span key={index} data-active={index < successes} />)}
+      </div>
+    ) : <span className="eyebrow">到期复习</span>}
     {!imageFailed
       ? <img className="flag" src={localFlag(country)} alt={`${country.name}国旗`} onError={() => setImageFailed(true)} />
       : <div className="flag fallback" role="img" aria-label={`${country.name}国旗`}>{country.flagEmoji ?? `${country.name} 国旗`}</div>}
     <div className="flex flex-wrap items-center justify-center gap-3">
       <h2>{country.name}</h2>
-      {mode === 'study' && <span role="img" aria-label={`学习进度：${Math.min(3, successes)}/3`} className="flex gap-2">
-        {[0, 1, 2].map(index => <span key={index} className={`size-3 rounded-full ${index < successes ? 'bg-moss' : 'bg-gray-300'}`} />)}
-      </span>}
     </div>
+    {mode === 'study' && <p className="official">{country.officialName}</p>}
     {mode === 'review' || mode === 'recap' ? <div className="facts review-facts">
       <dl>
         {reviewFacts.map((fact) => <div key={fact.key}>
@@ -49,8 +51,9 @@ export function CountryCard({ country, mode, mistaken, successes = 0, onResult, 
           <button onClick={() => rate(true)}>认识</button>
         </>}
       </div>
-    </div> : <div className="facts">
-        <p className="official">{country.officialName}</p>
+    </div> : <>
+      <div className="facts">
+        {mode === 'details' && <p className="official">{country.officialName}</p>}
         <dl>
           <div><dt>首都</dt><dd>{country.capital}</dd></div>
           <div><dt>语言</dt><dd>{country.language}</dd></div>
@@ -74,9 +77,10 @@ export function CountryCard({ country, mode, mistaken, successes = 0, onResult, 
             </figure>)}
           </div>
         </section>}
-        <div className="session-actions">
-          <button onClick={onAdvance}>下一个</button>
-        </div>
-      </div>}
+      </div>
+      <div className="session-actions">
+        <button onClick={onAdvance}>下一个</button>
+      </div>
+    </>}
   </article>
 }

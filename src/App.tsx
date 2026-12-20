@@ -1,5 +1,5 @@
 import { StudyCard } from '@/components/StudyCard'
-import { ChevronLeft, ArrowUpRight, BookOpen, BookOpenText, CalendarCheck, Globe2, RotateCcw } from 'lucide-react'
+import { ChevronLeft, BookOpen, BookOpenText, CalendarCheck, Globe2, RotateCcw } from 'lucide-react'
 import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { CountryCard } from '@/components/CountryCard'
 import { StudyPlan } from '@/components/StudyPlan'
@@ -67,6 +67,8 @@ export default function App() {
   )
   const summary = summarizeProgress(entries, day)
   const completedToday = entries.filter((entry) => entry.learningCompletedDate === day).length
+  const remaining = entries.filter(entry => entry.status !== 'review').length
+  const studyCount = dailyLimit === null ? remaining : Math.min(remaining, Math.max(0, dailyLimit - completedToday))
   const calendarDates = [...activityDates, ...entries.flatMap((entry) => entry.lastStudiedDate ? [entry.lastStudiedDate] : [])]
   const queue = screen === 'study'
     ? selectStudyCards(entries, dailyLimit, day).slice(0, dailyLimit === null ? 5 : undefined).sort((a, b) => served.indexOf(a.countryId) - served.indexOf(b.countryId))
@@ -216,15 +218,15 @@ export default function App() {
           <>
             <HomeFlag />
             <section className="terra-entry-grid" aria-label="学习入口">
-              <button className="terra-entry" onClick={() => { advanceStudy(); setScreen('study') }}>
-                <span className="terra-entry-icons" aria-hidden="true"><BookOpen size={20} /><ArrowUpRight size={18} /></span>
-                <span className="terra-entry-title">学习新国家</span>
-                <span className="terra-entry-count">{dailyLimit === null ? '自由学' : `今日还需学习 ${Math.max(0, dailyLimit - completedToday)} 张卡片`}</span>
+              <button className="terra-entry" aria-label={dailyLimit === null ? `学习，剩余 ${studyCount} 个国家` : `学习，今日还需学习 ${studyCount} 个国家`} onClick={() => { advanceStudy(); setScreen('study') }}>
+                <span className="terra-entry-icons" aria-hidden="true"><BookOpen size={20} /></span>
+                <span className="terra-entry-title">Learn</span>
+                <span className="terra-entry-count">{studyCount}</span>
               </button>
-              <button className="terra-entry" onClick={() => { prepareReview(day); setScreen('review') }}>
-                <span className="terra-entry-icons" aria-hidden="true"><RotateCcw size={20} /><ArrowUpRight size={18} /></span>
-                <span className="terra-entry-title">复习已学国家</span>
-                <span className="terra-entry-count">今日待复习 {summary.dueCount} 张卡片</span>
+              <button className="terra-entry" aria-label={`复习，今日待复习 ${summary.dueCount} 个国家`} onClick={() => { prepareReview(day); setScreen('review') }}>
+                <span className="terra-entry-icons" aria-hidden="true"><RotateCcw size={20} /></span>
+                <span className="terra-entry-title">Review</span>
+                <span className="terra-entry-count">{summary.dueCount}</span>
               </button>
             </section>
             <nav className="terra-module-bar" aria-label="学习模块">
@@ -259,7 +261,7 @@ export default function App() {
             ) : (
               <section className="empty">
                 <span>✦</span>
-                <h1>{screen === 'review' ? '今天的复习完成了！' : '今天的新卡片完成了！'}</h1>
+                <h1>{screen === 'review' ? '今天的复习完成了！' : '今天的学习完成了！'}</h1>
                 <p>{screen === 'review' ? '保持这份节奏，明天再来看看。' : '连续记对三次后，将安排在明天复习。'}</p>
                 <Button onClick={() => setScreen('home')}>回到主页</Button>
               </section>

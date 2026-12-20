@@ -31,7 +31,7 @@
   }
   .terra-home {
     --home-ink: #163931;
-    --home-surface: rgb(247 250 242 / 0.84);
+    --home-surface: rgb(255 255 255 / 0.30);
     min-height: 100svh;
     min-height: 100dvh;
     color: var(--home-ink);
@@ -54,21 +54,6 @@
     min-height: clamp(12rem, 36svh, 23rem);
     padding-top: clamp(1.5rem, min(11svh, 38svh - 14rem), 7rem);
     padding-bottom: 3rem;
-  }
-  .terra-entry {
-    border: 1px solid rgb(255 255 255 / 0.75);
-    background: var(--home-surface);
-    box-shadow: 0 12px 30px rgb(16 55 46 / 0.13);
-    backdrop-filter: blur(16px);
-  }
-  .terra-entry {
-    cursor: pointer;
-    transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
-  }
-  .terra-entry:hover {
-    background-color: #fbfcf4;
-    box-shadow: 0 15px 34px rgb(16 55 46 / 0.2);
-    transform: translateY(-2px);
   }
   .terra-flag {
     position: relative;
@@ -124,24 +109,37 @@
     width: min(100%, 43rem);
     margin-inline: auto;
   }
-  .terra-entry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.65rem, 2vw, 1rem); }
+  .terra-entry-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(.75rem, 4vw, 1.5rem);
+  }
   .terra-entry {
     display: grid;
-    align-content: start;
-    min-height: 7.4rem;
-    gap: 0.35rem;
-    border-radius: clamp(1rem, 3vw, 1.5rem);
-    padding: clamp(0.75rem, 2.7vw, 1.5rem);
+    grid-template-columns: auto 1fr;
+    align-content: center;
+    column-gap: clamp(.5rem, 2.5vw, 1rem);
+    row-gap: .2rem;
+    min-height: clamp(4.5rem, 18vw, 6rem);
+    padding: .625rem 9%;
+    border-radius: clamp(.5rem, 2vw, .75rem);
+    background: var(--home-surface);
+    backdrop-filter: blur(14px);
+    color: #15221f;
+    line-height: 1.15;
     text-align: left;
+    cursor: pointer;
+    transition: transform 180ms ease;
   }
-  .terra-entry-icons { display: flex; justify-content: space-between; align-items: center; color: #176449; margin-bottom: 0.3rem; }
-  .terra-entry-title { font-size: clamp(1rem, 3.9vw, 1.6rem); font-weight: 850; }
-  .terra-entry-count { font-size: clamp(0.75rem, 2.6vw, 0.95rem); color: #176449; }
+  .terra-entry:hover { transform: translateY(-2px); }
+  .terra-entry-icons { grid-row: span 2; align-self: center; }
+  .terra-entry-title { font-size: clamp(1.125rem, 5.2vw, 1.25rem); font-weight: 500; }
+  .terra-entry-count { font-size: clamp(1rem, 4.15vw, 1.375rem); font-weight: 400; font-variant-numeric: tabular-nums; color: var(--color-forest); }
   .terra-module-bar {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     justify-items: center;
-    margin-top: 0.8rem;
+    margin-top: clamp(2rem, 7svh, 4.5rem);
     padding: 0.25rem 0;
   }
   .terra-module-button {
@@ -204,13 +202,10 @@
   .study-plan-page section + section { margin-top: 1.15rem; }
   .study-plan-page h2 { margin: 0 0 0.55rem 0.15rem; font-size: 1.1rem; font-weight: 850; }
   .study-plan-card { border: 1px solid #e7eee7; border-radius: 1.3rem; background: white; padding: clamp(0.85rem, 4vw, 1.4rem); }
-  .study-plan-deck { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  .study-plan-deck { margin-bottom: 1rem; }
   .study-plan-deck h3 { margin-bottom: 0.2rem; font-size: 1.35rem; font-weight: 850; }
   .study-plan-deck p, .study-plan-progress-caption, .study-plan-goal span { font-size: 0.85rem; color: #42645a; }
   .study-plan-deck .study-plan-today { margin-top: 0.55rem; color: #176449; font-weight: 700; }
-  .study-plan-cover { display: grid; position: relative; isolation: isolate; overflow: hidden; width: 4.5rem; aspect-ratio: 3 / 4; flex: none; place-items: center; border-radius: 0.75rem; background: #176449; color: white; }
-  .study-plan-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
-  .study-plan-cover svg { padding: 0.4rem; box-sizing: content-box; border-radius: 50%; background: #176449; }
   .study-plan-progress-caption { display: flex; flex-wrap: wrap; gap: 0.35rem 0.6rem; justify-content: space-between; margin-top: 0.5rem; }
   .study-plan-goal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; border-top: 1px solid #e7eee7; margin-top: 0.9rem; padding-top: 0.85rem; }
   .study-plan-goal p { font-weight: 750; }
@@ -219,7 +214,6 @@
   .study-plan-stats dt { display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: #42645a; }
   .study-plan-stats dt svg { color: #168b78; }
   .study-plan-stats dd { font-size: 1.5rem; font-weight: 850; }
-  .study-plan-stats dd span { font-size: 0.75rem; font-weight: 500; color: #42645a; }
   .study-plan-calendar-trigger { display: grid; width: 100%; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.55rem; text-align: left; }
   .study-plan-calendar-trigger .terra-calendar-icon { width: 2rem; height: 2rem; border-radius: 0.6rem; }
   .study-plan-calendar-trigger .terra-calendar-icon svg { width: 1.1rem; }
@@ -460,10 +454,36 @@
 .study-options[data-map] .quiz-option { min-height: 48px; padding: 8px 12px; gap: 4px; font-size: 15px; }
 .study-options[data-map] .quiz-mark:empty { display: none; }
 
-.session-page .country-card:has(.study-map) > .flag { height: clamp(82px, 13svh, 130px); margin: .5rem auto; }
-.session-page .country-card:has(.study-map) h2 { font-size: 1.75rem; margin: .25rem; }
-.session-page .country-card:has(.study-map) .facts { gap: .625rem; }
-.session-page .country-card:has(.study-map) { padding-bottom: 0; }
+.country-card[data-mode="study"] > .flag { height: clamp(82px, 13svh, 130px); margin: .5rem auto; }
+.country-card[data-mode="study"] h2 { font-size: 1.75rem; margin: .25rem; }
+.session-page .country-card[data-mode="study"] {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.country-card[data-mode="study"] > :not(.facts) { flex-shrink: 0; }
+.country-card[data-mode="study"] .study-dots { justify-content: center; gap: 6px; margin: 4px 0; }
+.country-card[data-mode="study"] .study-dots span { width: 7px; height: 7px; }
+.country-card[data-mode="study"] .official { margin-bottom: .625rem; }
+.country-card[data-mode="study"] .facts {
+  /* Keep a scrollable gutter beside the interactive map. */
+  --gutter: 1.25rem;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  align-content: start;
+  gap: .625rem;
+}
+@media (max-height: 500px) {
+  .country-card[data-mode="study"] > .flag { height: 12svh; margin: .2rem auto; }
+  .country-card[data-mode="study"] h2 { font-size: 1.125rem; margin: 0; }
+  .country-card[data-mode="study"] .official { font-size: .8rem; margin-bottom: .25rem; }
+}
 .study-map { margin-top: .875rem; }
 .study-map .quiz-map { width: 100%; margin: 0; border-radius: .875rem; }
 
@@ -493,9 +513,9 @@
 .session-page article { overscroll-behavior: contain; }
 @media (max-width: 370px) {
   .terra-home-shell { padding-inline: 12px; }
-  .terra-entry { padding: 10px; }
-  .terra-entry-count { font-size: .72rem; }
+  .terra-entry { padding-block: 10px; }
   .session-page article { padding-inline: .875rem; }
+  .country-card[data-mode="study"] .facts { --gutter: .875rem; }
   .facts dl { gap: .5rem; }
   .facts dl div { padding: .625rem; }
 }
@@ -511,8 +531,9 @@
   .terra-flag-area { min-height: 8rem; padding-top: 0; }
   .terra-flag { width: 7rem; }
   .terra-flag-name { top: calc(100% + .3rem); }
-  .terra-entry { min-height: 0; padding: .5rem 1rem; gap: 0; }
+  .terra-entry { min-height: 0; padding-block: .5rem; row-gap: 0; }
   .terra-entry-title { font-size: 1rem; }
+  .terra-entry-count { font-size: .875rem; }
   .terra-module-bar { margin-top: 0; }
   .study-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

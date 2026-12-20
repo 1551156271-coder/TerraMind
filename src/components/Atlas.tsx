@@ -133,13 +133,13 @@ export function Atlas({ entries, knowledge, onBack }: {
   })
   return <main className="atlas">
     <header className="study-plan-header">
-      <button className="plan-back" aria-label={previous?.kind === 'details' ? '返回卡片详情' : previous ? '返回学习图鉴' : '返回主页'} onClick={goBack}><ChevronLeft /></button>
-      <h1>{selected ? '卡片详情' : '学习图鉴'}</h1>
+      <button className="plan-back" aria-label={previous?.kind === 'details' ? '返回国家详情' : previous ? '返回学习图鉴' : '返回主页'} onClick={goBack}><ChevronLeft /></button>
+      <h1>{selected ? '国家详情' : '学习图鉴'}</h1>
     </header>
     {selected ? <Details country={selected} card={cards.get(selected.id)!} points={points} onMap={() => push(atlasPage(selected))} /> : <>
       <section className="atlas-progress">
         <Earth aria-hidden="true" size={170} strokeWidth={0.65} />
-        <div>已点亮卡片</div>
+        <div>已点亮</div>
         <strong>{lit.length}</strong> / {countries.length}
         <span><Sparkles size={15} />掌握牢固 {mastered.size}</span>
         <div className="atlas-track"><div style={{width: (100 * lit.length / countries.length) + '%'}} /></div>
@@ -175,7 +175,7 @@ export function Atlas({ entries, knowledge, onBack }: {
           </button>
         })}
       </div>
-      {!visible.length && <p className="py-12 text-center text-sm text-slate-500">没有符合条件的卡片</p>}
+      {!visible.length && <p className="py-12 text-center text-sm text-slate-500">没有符合条件的国家或地区</p>}
       </>}
     </>}
   </main>

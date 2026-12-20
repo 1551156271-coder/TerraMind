@@ -35,11 +35,11 @@ export const buildQuiz = (
   const prompts: Record<KnowledgeKey, string> = {
     flag: '这面国旗属于哪个国家或地区？',
     capital: country.capital.includes('（') || country.capital.includes('行政中心')
-      ? `“${country.name}”的首都或行政中心是？`
-      : `“${country.name}”的首都是？`,
-    language: `卡片为“${country.name}”列出的语言是？`,
-    region: `哪一项是“${country.name}”的地理位置？`,
-    population: `卡片列出的“${country.name}”人口是多少？`,
+      ? `${country.name}的首都或行政中心是哪里？`
+      : `${country.name}的首都是哪里？`,
+    language: `${country.name}主要使用什么语言？`,
+    region: `${country.name}位于哪里？`,
+    population: `${country.name}约有多少人口？`,
   }
   return {
     knowledgeKey,
