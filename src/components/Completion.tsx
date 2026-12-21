@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { Globe2, Check, Sparkle } from 'lucide-react'
 import './completion.css'
 
-const phrases = ['拿下！', 'eazy~', '简简单单', '毫无难度', '我真棒', '好舒服啊']
+const phrases = ['拿下！', 'easy~', '简简单单', '毫无难度', '我真棒', '好舒服啊']
 const colors = ['#168b78', '#eda339', '#e57c68', '#58bba1']
 
 function Fireworks() {

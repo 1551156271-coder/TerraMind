@@ -52,6 +52,8 @@ TerraMind 是一款中文地理学习应用，收录 **197 个国家和地区**�
 
 ## 本地开发
 
+第一次修改项目？先看[代码导览与修改手册](docs/architecture-guide.md)，按页面查找源码，跟着示例调整字号、壁纸和复习题型。
+
 使用 React 19、TypeScript、Vite、Tailwind CSS、Dexie 和 vite-plugin-pwa。建议使用与持续集成环境一致的 Node.js 24 和 npm。
 
 ```bash
