@@ -1,3 +1,4 @@
+import { useAppUpdate } from './useAppUpdate'
 import type { StudyFormat } from './domain/study-quiz'
 import { useEdgeBack } from './components/useEdgeBack'
 import { Completion } from './components/Completion'
@@ -63,6 +64,7 @@ export default function App() {
   const [unsaved, setUnsaved] = useState<CardProgress | null>(null)
   const [savingStudy, setSavingStudy] = useState(false)
   const [savingReview, setSavingReview] = useState(false)
+  useAppUpdate(screen === 'home' && !savingStudy && !savingReview && !unsaved)
   useEffect(() => {
     let active = true
     const load = async () => {

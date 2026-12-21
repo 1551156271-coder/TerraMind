@@ -13,8 +13,7 @@ export default defineConfig({
   plugins: [
     react(), tailwindcss(),
     VitePWA({
-      injectRegister: 'script-defer',
-      registerType: 'prompt',
+      injectRegister: false,
       manifest: {
         name: 'TerraMind · 世界地理学习',
         short_name: 'TerraMind',
@@ -31,6 +30,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
         globPatterns: ['**/*.{html,js,css,webp,png,webmanifest}', 'terramind.svg'],
         cleanupOutdatedCaches: true,
         navigateFallbackDenylist: [/^\/api\//],
