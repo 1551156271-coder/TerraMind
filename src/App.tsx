@@ -1,6 +1,10 @@
+import { Completion } from './components/Completion'
+import { CountryTools } from './components/CountryTools'
+import { DevTools } from './components/DevTools'
+import { readSimulation } from './domain/simulation'
 import { StudyCard } from '@/components/StudyCard'
 import { ChevronLeft, BookOpen, BookOpenText, CalendarCheck, Globe2, RotateCcw } from 'lucide-react'
-import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { Activity, lazy, Suspense, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { CountryCard } from '@/components/CountryCard'
 import { StudyPlan } from '@/components/StudyPlan'
 import { HomeFlag } from '@/components/HomeFlag'
@@ -32,8 +36,17 @@ export default function App() {
   const [dailyLimit, setDailyLimit] = useState(loadDailyLimit)
   const [studyHold, setStudyHold] = useState<string | null>(null)
   const [turn, setTurn] = useState(0)
+  const [previous, setPrevious] = useState<{ country: Country; mistaken?: Country; successes?: number; familiar?: boolean } | null>(null)
+  const [lookingBack, setLookingBack] = useState(false)
+  const toggleLookback = () => setLookingBack(!lookingBack)
+  const reviewBusy = useRef(false)
+  function resetLookback() {
+    setPrevious(null)
+    setLookingBack(false)
+  }
   const [served, setServed] = useState<string[]>([])
-  const [day, setDay] = useState(localDate)
+  const [simulation, setSimulation] = useState(import.meta.env.DEV ? readSimulation : null)
+  const [day, setDay] = useState(() => simulation ?? localDate())
   const [loaded, setLoaded] = useState(false)
   const [activityDates, setActivityDates] = useState(loadActivityDates)
   const [missedDates, setMissedDates] = useState(loadMissedDates)
@@ -78,6 +91,7 @@ export default function App() {
   const current = currentId ? byId.get(currentId) : undefined
 
   const prepareReview = (date: string) => {
+    resetLookback()
     setReview(buildReviewQueue(entries, byId, date))
     setReviewIndex(0)
     setReviewHold(null)
@@ -86,7 +100,8 @@ export default function App() {
   const lastForCountry = question && !review.slice(reviewIndex + 1).some((item) => item.countryId === question.countryId)
 
   const saveReviewAnswer = async (correct: ReviewAnswer, mistaken?: Country) => {
-    if (!current || !question) return
+    if (!current || !question || reviewBusy.current) return
+    reviewBusy.current = true
     const country = current
     setSavingReview(true)
     try {
@@ -107,13 +122,14 @@ export default function App() {
       })
       if (!question.selfCheck || correct === false) setReviewHold({ id: country.id, mode: 'details', mistaken })
       else if (lastForCountry) setReviewHold({ id: country.id, mode: 'recap' })
+      else setPrevious({ country })
       setReviewIndex((index) => index + 1)
       setProgress((items) => [...items.filter((item) => item.countryId !== country.id), card])
       setKnowledge((items) => [...items.filter((item) => item.countryId !== country.id), ...points])
       const dates = [...new Set([...activityDates, day])]
       setActivityDates(dates)
       setStorageError(!saveActivityDates(dates))
-    } catch { setStorageError(true) } finally { setSavingReview(false) }
+    } catch { setStorageError(true) } finally { reviewBusy.current = false; setSavingReview(false) }
   }
 
   const advanceStudy = () => {
@@ -130,9 +146,45 @@ export default function App() {
     finally { setSavingStudy(false) }
   }
 
+  const familiarReview = async () => {
+    const target = lookingBack ? previous?.country : current
+    if (!target || reviewBusy.current) return
+    const old = progress.find(item => item.countryId === target.id)
+    if (!old) return
+    reviewBusy.current = true
+    setSavingReview(true)
+    try {
+      const card = markCardFamiliar(old, day)
+      // A review shortcut must not count against today's new-country goal.
+      card.learningCompletedDate = old.learningCompletedDate
+      delete card.reviewSession
+      await database.cardProgress.put(card)
+      setProgress(items => items.map(item => item.countryId === target.id ? card : item))
+      setReview(items => items.filter((item, index) => index < reviewIndex || item.countryId !== target.id))
+      setPrevious({ country: target, mistaken: lookingBack ? previous?.mistaken : reviewHold?.mistaken, familiar: true })
+      if (!lookingBack || target.id === current?.id) setReviewHold(null)
+      const dates = [...new Set([...activityDates, day])]
+      setActivityDates(dates)
+      setStorageError(!saveActivityDates(dates))
+    } catch { setStorageError(true) }
+    finally { reviewBusy.current = false; setSavingReview(false) }
+  }
+
   const recordStudy = (result: boolean | 'peek' | 'familiar') => {
+    if (screen !== 'study' || !current) return
+    if (result === 'familiar') setPrevious({ country: current, successes: 3 })
+    if (studyHold) {
+      if (result !== 'familiar') return
+      const held = entries.find(entry => entry.countryId === studyHold)
+      if (!held || held.status === 'review') return
+      const completed = markCardFamiliar(held, day)
+      setProgress(items => items.map(item => item.countryId === studyHold ? completed : item))
+      void persistStudy(completed)
+      advanceStudy()
+      return
+    }
     const old = queue[0]
-    if (!old || screen !== 'study' || studyHold) return
+    if (!old) return
     const next = result === 'familiar' ? markCardFamiliar(old, day)
       : result === 'peek' ? { ...old, lastStudiedDate: day }
       : recordLearningResult(old, result, day)
@@ -146,12 +198,24 @@ export default function App() {
     setStorageError(!saveActivityDates(dates))
   }
 
+  const familiarPrevious = () => {
+    if (!previous) return
+    const old = progress.find(item => item.countryId === previous.country.id)
+    if (!old || old.status === 'review') return
+    const card = markCardFamiliar(old, day)
+    setProgress(items => items.map(item => item.countryId === card.countryId ? card : item))
+    setPrevious({ ...previous, successes: 3 })
+    if (studyHold === card.countryId) advanceStudy()
+    void persistStudy(card)
+  }
+
   const refreshDay = useEffectEvent(() => {
-    const today = localDate()
+    const today = simulation ?? localDate()
     if (!loaded || savingReview || savingStudy || unsaved) return
     if (today !== day) {
       advanceStudy()
       setServed([])
+      resetLookback()
       setDay(today)
       if (screen === 'review') prepareReview(today)
     }
@@ -179,7 +243,7 @@ export default function App() {
       window.removeEventListener('pageshow', sync)
       document.removeEventListener('visibilitychange', sync)
     }
-  }, [loaded, savingReview, savingStudy, unsaved])
+  }, [loaded, savingReview, savingStudy, unsaved, simulation])
 
   if (!loaded) return <main className="recovery">
     {storageError ? <>
@@ -200,6 +264,19 @@ export default function App() {
             </span>
             <h1 className="text-xl">TerraMind</h1>
           </a>
+          {import.meta.env.DEV && <DevTools day={day} simulated={simulation !== null}
+            disabled={savingStudy || savingReview || !!unsaved}
+            onChange={setSimulation} onReset={() => {
+              resetLookback()
+              setProgress([])
+              setKnowledge([])
+              setActivityDates([])
+              setMissedDates([])
+              setServed([])
+              setReview([])
+              setReviewHold(null)
+              advanceStudy()
+            }} />}
         </header>}
 
         {screen === 'plan' ? <StudyPlan
@@ -218,7 +295,7 @@ export default function App() {
           <>
             <HomeFlag />
             <section className="terra-entry-grid" aria-label="学习入口">
-              <button className="terra-entry" aria-label={dailyLimit === null ? `学习，剩余 ${studyCount} 个国家` : `学习，今日还需学习 ${studyCount} 个国家`} onClick={() => { advanceStudy(); setScreen('study') }}>
+              <button className="terra-entry" aria-label={dailyLimit === null ? `学习，剩余 ${studyCount} 个国家` : `学习，今日还需学习 ${studyCount} 个国家`} onClick={() => { resetLookback(); advanceStudy(); setScreen('study') }}>
                 <span className="terra-entry-icons" aria-hidden="true"><BookOpen size={20} /></span>
                 <span className="terra-entry-title">Learn</span>
                 <span className="terra-entry-count">{studyCount}</span>
@@ -239,7 +316,7 @@ export default function App() {
             </nav>
           </>
         ) : (
-          <section className="session-page" inert={savingStudy || !!unsaved}>
+          <section className="session-page" inert={savingStudy || savingReview || !!unsaved}>
             <div className="session-nav">
             <Button aria-label="返回主页" className="-ml-3" variant="ghost" disabled={savingReview || savingStudy} onClick={() => setScreen('home')}>
               <ChevronLeft size={24} aria-hidden="true" />
@@ -249,23 +326,33 @@ export default function App() {
                 {completedToday}/{dailyLimit}
               </p>
             )}
+            <CountryTools country={lookingBack ? previous?.country : current}
+              lookingBack={lookingBack} toggle={previous ? toggleLookback : undefined}
+              familiar={screen === 'review' ? (lookingBack && previous?.familiar ? undefined : familiarReview) :
+                lookingBack ? (previous?.successes === 3 ? undefined : familiarPrevious) :
+                studyHold && progress.find(item => item.countryId === studyHold)?.status === 'review' ? undefined : () => recordStudy('familiar')} />
             </div>
+            {lookingBack && previous && <CountryCard country={previous.country} mode={screen === 'study' ? 'study' : 'details'}
+              successes={previous.successes} mistaken={previous.mistaken} onAdvance={toggleLookback} advanceLabel="返回" />}
+            <Activity mode={lookingBack ? 'hidden' : 'visible'}>
             {current ? (
               screen === 'review' && question && !reviewHold
                 ? <QuizCard key={`${day}:${current.id}:${question.round}`} country={current} topic={question.topic} mapMode={question.mapMode} selfCheck={question.selfCheck} progress={`${reviewIndex + 1}/${review.length}`} onClose={saveReviewAnswer} />
                 : screen === 'study'
                   ? <StudyCard key={current.id + ':' + turn} country={current} first={queue[0]?.status === 'new'}
                       successes={entries.find(item => item.countryId === current.id)?.consecutiveSuccesses ?? 0}
-                      onAnswer={recordStudy} onNext={advanceStudy} onFamiliar={() => recordStudy('familiar')} />
-                  : <CountryCard key={current.id} country={current} mode={reviewHold?.mode ?? 'recap'} mistaken={reviewHold?.mistaken} onAdvance={() => setReviewHold(null)} />
+                      onAnswer={recordStudy} onNext={() => {
+                        setPrevious({ country: current, successes: progress.find(item => item.countryId === current.id)?.consecutiveSuccesses })
+                        advanceStudy()
+                      }} />
+                  : <CountryCard key={current.id} country={current} mode={reviewHold?.mode ?? 'recap'} mistaken={reviewHold?.mistaken} onAdvance={() => {
+                      setPrevious({ country: current, mistaken: reviewHold?.mistaken })
+                      setReviewHold(null)
+                    }} />
             ) : (
-              <section className="empty">
-                <span>✦</span>
-                <h1>{screen === 'review' ? '今天的复习完成了！' : '今天的学习完成了！'}</h1>
-                <p>{screen === 'review' ? '保持这份节奏，明天再来看看。' : '连续记对三次后，将安排在明天复习。'}</p>
-                <Button onClick={() => setScreen('home')}>回到主页</Button>
-              </section>
+              <Completion review={screen === 'review'} onHome={() => setScreen('home')} />
             )}
+            </Activity>
           </section>
         )}
         {unsaved && <div className="recovery save-failure" role="alertdialog" aria-label="保存失败">

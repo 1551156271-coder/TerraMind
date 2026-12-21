@@ -1,3 +1,4 @@
+html:has(main.atlas) { scrollbar-gutter: stable; }
 .atlas { max-width: 620px; margin: auto; padding: 16px 16px 48px; color: #183933; }
 .atlas button { cursor: pointer; }
 .atlas-progress {
@@ -141,3 +142,7 @@
   .status-menu[data-above=true] { transform-origin: bottom right; }
   @keyframes status-open { from { opacity: 0; transform: scale(.96); } }
 }
+
+.atlas-tools button[aria-pressed=true] { color: #126e59; background: #d8f2e9; border-color: transparent; }
+
+.atlas-tools > button[aria-pressed] { min-width: 0; white-space: nowrap; padding-inline: 8px; }

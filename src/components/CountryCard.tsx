@@ -5,12 +5,13 @@ import type { Country } from '../data/countries'
 
 const LocationMap = lazy(() => import('./QuizMap'))
 
-export function CountryCard({ country, mode, mistaken, successes = 0, onResult, onAdvance }: {
+export function CountryCard({ country, mode, mistaken, successes = 0, onResult, onAdvance, advanceLabel = '下一个' }: {
   country: Country
   mode: 'study' | 'details' | 'review' | 'recap'
   mistaken?: Country
   successes?: number
   onResult?: (remembered: boolean | 'fuzzy') => void
+  advanceLabel?: string
   onAdvance?: () => void
 }) {
   const [revealedFacts, setRevealedFacts] = useState<string[]>([])
@@ -45,7 +46,7 @@ export function CountryCard({ country, mode, mistaken, successes = 0, onResult, 
         </div>)}
       </dl>
       <div className="session-actions">
-        {rated || mode === 'recap' ? <button onClick={onAdvance}>下一个</button> : <>
+        {rated || mode === 'recap' ? <button onClick={onAdvance}>{advanceLabel}</button> : <>
           <button className="study-miss" onClick={() => rate(false)}>忘记</button>
           <button className="study-fuzzy" onClick={() => rate('fuzzy')}>模糊</button>
           <button onClick={() => rate(true)}>认识</button>
@@ -78,9 +79,9 @@ export function CountryCard({ country, mode, mistaken, successes = 0, onResult, 
           </div>
         </section>}
       </div>
-      <div className="session-actions">
-        <button onClick={onAdvance}>下一个</button>
-      </div>
+      {onAdvance && <div className="session-actions">
+        <button onClick={onAdvance}>{advanceLabel}</button>
+      </div>}
     </>}
   </article>
 }

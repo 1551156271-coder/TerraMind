@@ -35,6 +35,10 @@ jobs:
           test -s dist/sw.js
           test -s dist/manifest.webmanifest
           grep -q '/TerraMind/assets/' dist/index.html
+          if grep -rEl --include='*.js' 'terramind-dev-day|测试工具|恢复真实日期|重置学习进度' dist; then
+            echo "::error::Development tools detected in the Pages build"
+            exit 1
+          fi
           echo "$GITHUB_SHA" > dist/version.txt
       - uses: actions/upload-pages-artifact@v5
         with:

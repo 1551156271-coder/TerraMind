@@ -1,3 +1,5 @@
+import { useFavorites } from './useFavorites'
+import { Favorite } from './CountryTools'
 import { ChevronLeft, Earth, MapPin, Search, Sparkles } from 'lucide-react'
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { countries, type Country } from '../data/countries'
@@ -77,6 +79,8 @@ export function Atlas({ entries, knowledge, onBack }: {
   const selected = page.kind === 'details' ? page.country : undefined
   const map = page.kind === 'atlas' && page.map
   const [region, changeRegion] = useState('全部')
+  const favorites = useFavorites()
+  const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [status, changeStatus] = useState('全部状态')
   const [query, search] = useState('')
   const view = useRef(fullView)
@@ -126,6 +130,7 @@ export function Atlas({ entries, knowledge, onBack }: {
   const mastered = new Set(ordered.filter(c => cards.get(c.id)?.status === 'review' &&
     isCountryMastered(knowledge.filter(p => p.countryId === c.id), KNOWLEDGE_KEYS.filter(k => canQuiz(c,k)))))
   const visible = ordered.filter(c => {
+    if (onlyFavorites && !favorites.ids.has(c.id)) return false
     const learned = cards.get(c.id)?.status === 'review'
     return (region === '全部' || c.continent === region) &&
       (status === '全部状态' || (status === '掌握牢固' ? mastered.has(c) : learned === (status === '已点亮'))) &&
@@ -135,6 +140,7 @@ export function Atlas({ entries, knowledge, onBack }: {
     <header className="study-plan-header">
       <button className="plan-back" aria-label={previous?.kind === 'details' ? '返回国家详情' : previous ? '返回学习图鉴' : '返回主页'} onClick={goBack}><ChevronLeft /></button>
       <h1>{selected ? '国家详情' : '学习图鉴'}</h1>
+      {selected && <Favorite id={selected.id} favorites={favorites} />}
     </header>
     {selected ? <Details country={selected} card={cards.get(selected.id)!} points={points} onMap={() => push(atlasPage(selected))} /> : <>
       <section className="atlas-progress">
@@ -164,6 +170,7 @@ export function Atlas({ entries, knowledge, onBack }: {
       <div className="atlas-tools">
         <label><Search size={18} /><input type="search" aria-label="搜索国家或地区" placeholder="搜索国家或地区" value={query} onChange={e => search(e.target.value)} /></label>
         <StatusFilter value={status} onChange={changeStatus} />
+        <button className="status-trigger" aria-pressed={onlyFavorites} onClick={() => setOnlyFavorites(!onlyFavorites)}>★ 收藏</button>
       </div>
       <nav aria-label="按大洲筛选">{regions.map(r => <button key={r} aria-pressed={region === r} onClick={() => changeRegion(r)}>{r}</button>)}</nav>
       <div className="atlas-grid">
@@ -175,7 +182,7 @@ export function Atlas({ entries, knowledge, onBack }: {
           </button>
         })}
       </div>
-      {!visible.length && <p className="py-12 text-center text-sm text-slate-500">没有符合条件的国家或地区</p>}
+      {!visible.length && <p className="py-12 text-center text-sm text-slate-500">{onlyFavorites && !favorites.ids.size ? '等待你的收藏' : '没有符合条件的国家或地区'}</p>}
       </>}
     </>}
   </main>

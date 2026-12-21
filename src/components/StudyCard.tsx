@@ -8,12 +8,11 @@ import { localFlag } from '../data/flags'
 
 type Stage = 'question' | 'highlight' | 'wrong' | 'details'
 
-export function StudyCard({ country, first, successes, onAnswer, onNext, onFamiliar }: {
+export function StudyCard({ country, first, successes, onAnswer, onNext }: {
   country: Country
   first: boolean
   successes: number
   onAnswer: (result: boolean | 'peek') => void
-  onFamiliar: () => void
   onNext: () => void
 }) {
   const [failed, setFailed] = useState(false)
@@ -47,7 +46,6 @@ export function StudyCard({ country, first, successes, onAnswer, onNext, onFamil
   </article>
   return <article className="study-question review-quiz"
     data-result={stage === 'wrong' ? 'incorrect' : stage === 'highlight' ? 'correct' : undefined}>
-    {stage === 'question' && <button className="study-familiar" aria-label="这张卡我已熟悉" title="直接标为已掌握" onClick={onFamiliar}>熟</button>}
     <div className="study-dots" role="img" aria-label={`学习进度：${successes}/3`}>
       {[0, 1, 2].map(i => <span key={i} data-active={i < successes} />)}
     </div>

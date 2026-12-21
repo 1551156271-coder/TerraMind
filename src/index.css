@@ -269,8 +269,8 @@
     flex-direction: column;
     padding-bottom: var(--action-space);
   }
-  .session-nav { display: flex; align-items: center; justify-content: space-between; margin: 0 1.25rem .5rem; }
-  .session-page article, .session-page .empty {
+  .session-nav { display: flex; align-items: center; gap: .25rem; margin: 0 1.25rem .5rem; }
+  .session-page article {
     flex: 1;
     overflow-y: auto;
     padding: 1rem 1.25rem;
@@ -314,9 +314,6 @@
   .review-answer-blank:hover { background: rgb(22 139 120 / 0.06); }
   .review-answer-blank:focus-visible { outline: 3px solid var(--color-forest); outline-offset: -3px; }
   .location { color: #35544d; line-height: 1.7; }
-  .session-page .empty { padding-top: 12svh; }
-  .empty span { color: var(--color-forest); font-size: 3rem; }
-  .empty h1 { font-size: 1.8rem; }
 }
 
 @keyframes quiz-mark-in {
@@ -345,7 +342,10 @@
   .country-card.review-quiz h2 { font-size: clamp(1.25rem, 4vw, 1.65rem); font-weight: 650; }
   .session-page .eyebrow { color: #516e68; font-size: .875rem; }
   .study-question button:enabled { cursor: pointer; }
-  .study-familiar { position: absolute; right: 1rem; top: 1rem; border-radius: .7rem; width: 2.5rem; height: 2.5rem; background: #ffffff80; color: #136753; font-weight: 700; }
+  .country-tools { display: flex; position: relative; z-index: 10; margin-left: auto; margin-right: -.6rem; }
+  .country-tool { display: grid; place-items: center; width: clamp(38px, 11vw, 46px); height: 44px; cursor: pointer; color: #304a42; }
+  .country-tool:disabled { opacity: .33; cursor: default; }
+  .country-tool:active { transform: scale(.94); }
   .study-dots { display: flex; gap: .5rem; margin: .5rem 0; }
   .study-dots span { border-radius: 50%; width: .65rem; height: .65rem; background: #aec8c4; transition: background 240ms; }
   .study-dots span[data-active=true] { background: var(--color-forest); }

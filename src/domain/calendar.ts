@@ -11,6 +11,12 @@ export function addDays(day: string, count: number) {
   return localDate(date)
 }
 
+export function resetCalendar(day: string) {
+  localStorage.removeItem(ACTIVITY_KEY)
+  localStorage.removeItem(MISSED_KEY)
+  localStorage.setItem(LAST_DAY_KEY, day)
+}
+
 // Only track missed plans after the first real-calendar visit.
 export function closePastDays(day: string, limit: number | null, completions: (string | undefined)[]) {
   const missed = new Set(loadMissedDates())
