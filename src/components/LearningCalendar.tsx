@@ -43,7 +43,7 @@ export function LearningCalendar({ day, activityDates, missedDates }: { day: str
     <dialog ref={dialog} aria-labelledby="learning-calendar-title" className="calendar-page">
       <div className="calendar-content">
         <header className="study-plan-header">
-          <button className="plan-back" aria-label="关闭" onClick={() => dialog.current?.close()}><ChevronLeft /></button>
+          <button data-edge-back className="plan-back" aria-label="关闭" onClick={() => dialog.current?.close()}><ChevronLeft /></button>
           <h2 id="learning-calendar-title">学习日历</h2>
         </header>
         <div className="month-card">

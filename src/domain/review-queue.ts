@@ -25,8 +25,16 @@ const formats: Format[] = [
   { topic: 'capital', weight: 4.5, mapMode: 'capital' },
 ]
 
-export function drawQuestion(country: Country, random = Math.random): ReviewQuestion {
-  const available = formats.filter(format => canQuiz(country, format.topic))
+export type ReviewFocus = KnowledgeKey | 'locate' | 'name'
+
+// Self-check and flag choice test the same recognition. A map clue doesn't change the answer being tested.
+function focusOf({ topic, mapMode }: Pick<Format, 'topic' | 'mapMode'>): ReviewFocus {
+  return mapMode === 'locate' || mapMode === 'name' ? mapMode : topic
+}
+
+export function drawQuestion(country: Country, random = Math.random, round = 1, used: ReviewFocus[] = []): ReviewQuestion {
+  const available = formats.filter(format =>
+    (!format.selfCheck || round === 1) && !used.includes(focusOf(format)) && canQuiz(country, format.topic))
   let roll = random() * available.reduce((sum, format) => sum + format.weight, 0)
   for (const { weight, topic, selfCheck = false, mapMode } of available) {
     roll -= weight
@@ -48,6 +56,8 @@ export type ScheduledQuestion = ReviewQuestion & { round: number }
 export function buildReviewQueue(cards: CardProgress[], byId: ReadonlyMap<string, Country>, day: string, random = Math.random) {
   const due = selectDueReviewCards(cards, day).filter(card => byId.has(card.countryId))
   const queue: ScheduledQuestion[] = []
+  const used = new Map(due.map(card => [card.countryId,
+    card.reviewSession?.day === day ? [...(card.reviewSession.used ?? [])] : []]))
   for (let round = 1; round <= ROUNDS; round++) {
     const group = due.filter(card => card.reviewSession?.day !== day || card.reviewSession.answered < round)
     for (let i = group.length - 1; i > 0; i--) {
@@ -60,19 +70,24 @@ export function buildReviewQueue(cards: CardProgress[], byId: ReadonlyMap<string
       group.push(group.shift()!)
     }
     for (const card of group) {
-      queue.push({ ...drawQuestion(byId.get(card.countryId)!, random), round })
+      const history = used.get(card.countryId)!
+      const question = drawQuestion(byId.get(card.countryId)!, random, round, history)
+      history.push(focusOf(question))
+      queue.push({ ...question, round })
     }
   }
   return queue
 }
 
-export function recordRound(card: CardProgress, answer: ReviewAnswer, day: string, round: number): CardProgress {
+export function recordRound(card: CardProgress, answer: ReviewAnswer, day: string, round: number, question?: ReviewQuestion): CardProgress {
   const prior = card.reviewSession?.day === day ? card.reviewSession : undefined
   if ((prior?.answered ?? 0) + 1 !== round) throw new Error('Review round out of sequence')
   const missed = !!prior?.missed || answer === false
   const peeked = !!prior?.peeked || answer === 'peek'
   if (round < ROUNDS) {
-    return { ...card, lastStudiedDate: day, reviewSession: { day, answered: round, missed, peeked } }
+    const used = [...(prior?.used ?? [])]
+    if (question) used.push(focusOf(question))
+    return { ...card, lastStudiedDate: day, reviewSession: { day, answered: round, missed, peeked, used } }
   }
   const result = recordReviewResult(card, missed ? false : peeked ? 'fuzzy' : true, day)
   delete result.reviewSession

@@ -33,7 +33,7 @@ const cards = ['france', 'japan', 'brazil'].map(countryId => ({
   ...createCardProgress(countryId), status: 'review' as const, nextReviewDate: day,
 }))
 
-it('orders overdue countries first and interleaves three independently drawn rounds', () => {
+it('orders overdue countries first and interleaves three distinct rounds', () => {
   const inputs = cards.map(card => card.countryId === 'japan' ? { ...card, nextReviewDate: '2025-12-30' } : card)
   const queue = buildReviewQueue(inputs, byId, day, () => 0.97)
   expect(queue).toHaveLength(9)
@@ -41,7 +41,7 @@ it('orders overdue countries first and interleaves three independently drawn rou
   for (const round of [1, 2, 3]) {
     expect(new Set(queue.filter(q => q.round === round).map(q => q.countryId)).size).toBe(3)
   }
-  expect(queue.every((q, i) => q.mapMode === 'capital' && q.countryId !== queue[i-1]?.countryId)).toBe(true)
+  expect(queue.every((q, i) => q.countryId !== queue[i-1]?.countryId)).toBe(true)
 })
 
 it('resumes only unfinished rounds and applies a miss once across the whole session', () => {
@@ -58,7 +58,7 @@ it('avoids a boundary repeat even when shuffling reverses two countries', () => 
   const rolls = [0, 0.2, 0.1, 0.9, 0.3, 0.4, 0, 0.5, 0.6]
   const queue = buildReviewQueue(cards.slice(0, 2), byId, day, () => rolls.shift()!)
   expect(queue.map(q => q.countryId)).toEqual(['japan', 'france', 'japan', 'france', 'japan', 'france'])
-  expect(queue.map(q => q.topic)).toEqual(['flag', 'flag', 'capital', 'language', 'region', 'region'])
+  expect(queue.every(q => !q.selfCheck || q.round === 1)).toBe(true)
 })
 
 it('starts three fresh rounds after a long absence even after an unfinished day', () => {
@@ -85,4 +85,28 @@ it('schedules an ungraded round tomorrow without changing mastery', () => {
   expect(recordRound(peek, true, day, 3)).toMatchObject({
     reviewLevel: 3, successfulReviews: 0, nextReviewDate: '2026-01-02',
   })
+})
+
+it('excludes repeated targets per country even after resuming with identical draws', () => {
+  const first = buildReviewQueue(cards, byId, day, () => .2)
+  expect(first.filter(q => q.round === 1).every(q => q.selfCheck)).toBe(true)
+  for (const card of cards) {
+    const questions = first.filter(q => q.countryId === card.countryId)
+    const saved = recordRound(card, 'peek', day, 1, questions[0])
+    const resumed = buildReviewQueue([saved], byId, day, () => .97)
+    expect(resumed.map(q => q.mapMode)).toEqual(['capital', 'language'])
+    const again = recordRound(saved, false, day, 2, resumed[0])
+    const [last] = buildReviewQueue([again], byId, day, () => 0)
+    expect(last.topic).toBe('language')
+    expect(last.selfCheck).toBe(false)
+    expect(buildReviewQueue([again], byId, '2026-01-02', () => .2)[0].selfCheck).toBe(true)
+  }
+})
+
+it('never draws self-check after the first round for any country', () => {
+  for (const country of countries) {
+    const queue = buildReviewQueue([{ ...cards[0], countryId: country.id }], byId, day, () => 0)
+    expect(queue.slice(1).every(q => !q.selfCheck)).toBe(true)
+    expect(new Set(queue.map(q => ['locate','name'].includes(q.mapMode ?? '') ? q.mapMode : q.topic)).size).toBe(3)
+  }
 })

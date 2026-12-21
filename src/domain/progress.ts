@@ -1,10 +1,13 @@
+import type { StudyFormat } from './study-quiz'
+import type { ReviewFocus } from './review-queue'
 import { addDays, localDate } from './calendar'
 export const REVIEW_INTERVALS = [1, 3, 7, 14, 30, 60] as const
 
 export type CardStatus = 'new' | 'learning' | 'review'
 
 export interface CardProgress {
-  reviewSession?: { day: string; answered: number; missed: boolean; peeked: boolean }
+  studyFormats?: StudyFormat[]
+  reviewSession?: { used?: ReviewFocus[]; day: string; answered: number; missed: boolean; peeked: boolean }
   countryId: string
   status: CardStatus
   consecutiveSuccesses: number
@@ -40,7 +43,7 @@ export const recordLearningResult = (
 ): CardProgress => {
   progress = { ...progress, introducedDate: progress.introducedDate ?? (progress.status === 'new' ? today : progress.lastStudiedDate ?? today) }
   if (!remembered) {
-    return { ...progress, status: 'learning', consecutiveSuccesses: 0, lastStudiedDate: today }
+    return { ...progress, status: 'learning', consecutiveSuccesses: Math.max(0, progress.consecutiveSuccesses - 1), lastStudiedDate: today }
   }
 
   const consecutiveSuccesses = progress.consecutiveSuccesses + 1

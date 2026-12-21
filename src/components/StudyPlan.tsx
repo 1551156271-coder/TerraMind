@@ -46,7 +46,7 @@ export function StudyPlan({ limit, completed, total, learned, reviewedToday, due
 
   return <section className="study-plan-page">
     <header className="study-plan-header">
-      <button className="plan-back" aria-label="返回主页" onClick={onBack}><ChevronLeft /></button>
+      <button data-edge-back className="plan-back" aria-label="返回主页" onClick={onBack}><ChevronLeft /></button>
       <h1>学习计划</h1>
     </header>
       <section aria-labelledby="plan-overview-title">
@@ -86,7 +86,7 @@ export function StudyPlan({ limit, completed, total, learned, reviewedToday, due
       <dialog ref={privacy} aria-labelledby="privacy-heading" className="calendar-page">
         <div className="calendar-content privacy-copy">
           <header className="study-plan-header">
-            <button className="plan-back" aria-label="返回学习计划" onClick={() => privacy.current?.close()}><ChevronLeft /></button>
+            <button data-edge-back className="plan-back" aria-label="返回学习计划" onClick={() => privacy.current?.close()}><ChevronLeft /></button>
             <h2 id="privacy-heading">隐私政策</h2>
           </header>
           <p>TerraMind 无需注册。学习记录保存在当前设备的浏览器中，应用不会将你的答题记录上传到服务器。</p>
@@ -98,10 +98,18 @@ export function StudyPlan({ limit, completed, total, learned, reviewedToday, due
           <p>记录不会自动跨设备、浏览器或网址同步。你可以在浏览器的网站设置中清除此站点的数据。清除后学习进度无法恢复。隐私浏览结束或设备存储不足时，浏览器也可能删除数据。</p>
         </div>
       </dialog>
-    <dialog ref={sheet} className="goal-sheet" aria-labelledby="goal-title">
+    <dialog ref={sheet} className="goal-sheet" aria-labelledby="goal-title"
+      onClick={event => {
+        const dialog = event.currentTarget
+        if (event.target !== dialog) return
+        const { top, bottom, left, right } = dialog.getBoundingClientRect()
+        if (event.clientY < top || event.clientY > bottom || event.clientX < left || event.clientX > right) {
+          dialog.close()
+        }
+      }}>
       <header>
         <h2 id="goal-title">制定学习计划</h2>
-        <button aria-label="关闭" onClick={() => sheet.current?.close()}><X size={19} /></button>
+        <button data-edge-back aria-label="关闭" onClick={() => sheet.current?.close()}><X size={19} /></button>
       </header>
       <div className="goal-panel">
         <h3>每日新学</h3>

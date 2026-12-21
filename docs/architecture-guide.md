@@ -1,6 +1,6 @@
 # TerraMind 代码导览与修改手册
 
-给第一次打开项目、想亲手改一个地方的人。根据 `db69dd9` 版本整理。下文的文件路径从项目根目录算起，蓝色文件名可以直接点击。在 VS Code 里按 **Ctrl + Shift + V** 预览本文。
+给第一次打开项目、想亲手改一个地方的人。根据 `ca83d0a` 版本整理。下文的文件路径从项目根目录算起，蓝色文件名可以直接点击。在 VS Code 里按 **Ctrl + Shift + V** 预览本文。
 
 **最快的读法**　先看第 1 节，动手改一个数字。以后遇到具体需求，直接查第 2 节。想知道点一次按钮发生了什么，再看第 3～5 节。
 
@@ -30,12 +30,12 @@
 | 首页两个按钮的文字、数字 | [App.tsx](../src/App.tsx) | `Learn`、`Review`、`studyCount`、`summary.dueCount`。复习数字按国家计数 |
 | 首页按钮的大小、透明度、主题色 | [index.css](../src/index.css) | `.terra-entry`、`--home-surface`、`--color-forest`。改主题色会影响多个页面 |
 | 首页随机国旗和国家名 | [HomeFlag.tsx](../src/components/HomeFlag.tsx) | 切换顺序看组件，淡入淡出看 CSS 的 `flag-fade` |
-| 背景图和模糊程度 | [wallpaper.ts](../src/wallpaper.ts)、[index.css](../src/index.css) | `landscapes`、`.session-screen::before` |
+| 首页壁纸、背景图和模糊程度 | [wallpaper.ts](../src/wallpaper.ts)、[index.css](../src/index.css) | `landscapes`、`.session-screen::before` |
 | 学习时的国旗题、自评和提示 | [StudyCard.tsx](../src/components/StudyCard.tsx)、[RecallHint.tsx](../src/components/RecallHint.tsx) | `choices`、`stage`、`recall`、`choose` |
 | 答题后展示的知识页 | [CountryCard.tsx](../src/components/CountryCard.tsx) | `mode` 决定显示哪一版。学习页搜 `study`，复习详情搜 `details` |
-| 顶部回看、星标、熟、纠错 | [CountryTools.tsx](../src/components/CountryTools.tsx)、[App.tsx](../src/App.tsx) | 前者画按钮，后者处理 `toggleLookback`、`familiarPrevious` 和 `familiarReview` |
+| 顶部回看、返回上一题、星标、熟、纠错 | [CountryTools.tsx](../src/components/CountryTools.tsx)、[App.tsx](../src/App.tsx) | 前者画按钮，后者处理 `toggleLookback`、`familiarPrevious` 和 `familiarReview` |
 | 复习题目、选项及反馈 | [QuizCard.tsx](../src/components/QuizCard.tsx)、[quiz.ts](../src/domain/quiz.ts)、[review-quiz.ts](../src/domain/review-quiz.ts) | 自评问法在组件，普通四选一在 `buildQuiz`，地图题在 `reviewQuiz` |
-| 结束页短句、烟花和玻璃按钮 | [Completion.tsx](../src/components/Completion.tsx)、[completion.css](../src/components/completion.css) | `phrases`、`colors`、`completion-spark`、`.completion button` |
+| 完成页短句、烟花和玻璃按钮 | [Completion.tsx](../src/components/Completion.tsx)、[completion.css](../src/components/completion.css) | `phrases`、`colors`、`completion-spark`、`.completion button` |
 | 图鉴、筛选、国家详情 | [Atlas.tsx](../src/components/Atlas.tsx)、[atlas.css](../src/components/atlas.css) | `visible`、`Details`、`onlyFavorites`。图鉴详情与答题后的知识页分别实现 |
 | 收藏如何保存 | [useFavorites.ts](../src/components/useFavorites.ts) | `terramind-favorites`，按国家 ID 保存 |
 | 地图的样式和操作 | [WorldMap.tsx](../src/components/WorldMap.tsx)、[QuizMap.tsx](../src/components/QuizMap.tsx) | 前者是图鉴中可以选国家的大地图，后者用于题目和学习知识页 |
@@ -100,7 +100,7 @@ flowchart TD
 | 第三次记对 | `status` 变成 `review`，`learningCompletedDate` 记为 1 月 1 日，`nextReviewDate` 设为 1 月 2 日 | [progress.ts](../src/domain/progress.ts) |
 | 1 月 2 日点 Review | `prepareReview` 调用 `buildReviewQueue`。法国占三个题位，每轮一个 | [review-queue.ts](../src/domain/review-queue.ts) |
 
-选错或点「不认识」会把学习圆点清零。点「看答案」保留已有圆点。直接点「熟」走 `markCardFamiliar`，按当前设置 14 天后再复习，所以第二天看不到它是正常的。
+学习题型由 src/domain/study-quiz.ts 的 studyFormat 决定。0 点时自评、看旗选国、看国选旗分别占 50%、30%、20%。1 点时两种国旗选择题占 60%、40%。2 点时按 finalFormats 抽取地图和知识题。答错退一点，最低为零。studyFormats 按国家记录已答题型，优先出没做过的题型，用完后轮换。进度动效在 src/components/StudyDots.tsx 和 src/index.css 中。点「看答案」保留已有圆点。直接点「熟」走 `markCardFamiliar`，按当前设置 14 天后再复习，所以第二天看不到它是正常的。
 
 ### 复习时为什么有两份进度
 
@@ -115,7 +115,7 @@ flowchart TD
 
 | 数字 | 控制什么 | 修改时还要看哪里 |
 | --- | --- | --- |
-| 学习的 3 个点 | `progress.ts` 的 `consecutiveSuccesses < 3` | `markCardFamiliar`、`StudyCard` 和 `CountryCard` 的点数及进度标签 |
+| 学习的 3 个点 | `progress.ts` 的 `consecutiveSuccesses < 3` | `markCardFamiliar`、`StudyCard` 和 `StudyDots` 的点数及进度标签 |
 | 复习的 3 轮 | `review-queue.ts` 的 `ROUNDS` | 队列生成、轮次汇总、已有的当日未完成记录和相关测试 |
 | 「熟」的等级 3 | `REVIEW_INTERVALS[3]` | 数组从 0 开始，第 4 项是 14 天。直接修改这一项也会改变普通等级 3 的间隔 |
 
@@ -162,7 +162,7 @@ flowchart TD
 在 [Completion.tsx](../src/components/Completion.tsx) 搜 `const phrases`，把这一行改为下方内容。只在数组末尾新增一句，保留原有选项。
 
 ```ts
-const phrases = ['拿下！', 'eazy~', '简简单单', '毫无难度', '我真棒', '好舒服啊', '又近了一步！']
+const phrases = ['拿下！', 'easy~', '简简单单', '毫无难度', '我真棒', '好舒服啊', '又近了一步！']
 ```
 
 当天没有到期国家时，点 Review 就能看到完成页。短句随机抽取，新句子不一定第一次就出现。想改按钮形状或透明度，打开 [completion.css](../src/components/completion.css) 搜 `.completion button`，只改这条规则即可。
@@ -195,7 +195,7 @@ const landscapes = { dunes, marsh, terraces, volcano, coast }
 | 改了什么 | 最快的检查方法 |
 | --- | --- |
 | 字号、按钮、颜色 | 本地按 F12，切换设备工具栏，用 320px、390px、496px 和横屏检查文字是否换行、按钮是否被遮住 |
-| 学习规则 | 在单独的测试环境把每日目标设为 1，连续点三次「认识」或答对，再用首页测试工具前进一天，看 Review 是否显示 1 |
+| 学习规则 | 在单独的测试环境把每日目标设为 1，连续通过国旗初识、国旗辨认和地图或知识题，再用首页测试工具前进一天，看 Review 是否显示 1 |
 | 复习、回看或收藏 | 用两个国家测试。回看 A 后返回 B，确认 B 的题目没变，刷新后检查 A 的收藏和已保存进度 |
 | 地图 | 同时检查图鉴大地图和答题小地图，再运行 `node scripts/check-map.mjs`。该脚本用于数据一致性检查，不能证明国界资料已通过官方核验 |
 

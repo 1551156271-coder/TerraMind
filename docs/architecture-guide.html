@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TerraMind · 代码导览与修改手册</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8f5;color:#203934;font:16px/1.85 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;max-width:1240px;padding:0 32px 80px;margin:auto}
+aside{position:sticky;top:0;height:100vh;padding:40px 0;overflow:auto}
+.brand{font-size:23px;color:#117765;display:flex;align-items:center;gap:10px;font-weight:800}
+.brand svg{width:34px}
+aside small{display:block;color:#647f76;margin:42px 12px 14px;letter-spacing:.14em}
+nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:4px 0;border-radius:10px;color:#415b55;text-decoration:none;font-size:15px}
+nav b{font:13px monospace;color:#588379}
+nav a:hover,nav a.active{background:#dcefe7;color:#075e50;font-weight:700}
+article{min-width:0}
+header{margin-top:36px;padding:34px clamp(20px,4vw,44px);border-radius:24px;background:radial-gradient(circle at 92% 12%,#337e6955,transparent 40%),linear-gradient(115deg,#113f39,#176956);color:white}
+header small{color:#b7e7d6;letter-spacing:.12em}
+h1{font-size:clamp(26px,3.5vw,38px);line-height:1.4;margin:12px 0}
+header p{color:#d6eee7;margin:8px 0 20px}
+header a{display:inline-block;background:#ecfff6;color:#165a4c;text-decoration:none;font-size:14px;border-radius:30px;padding:6px 17px;margin:4px 6px 0 0}
+section{scroll-margin:16px;border-bottom:1px solid #d8e6de;padding:32px 0 28px}
+h2{font-size:clamp(21px,2.6vw,26px);line-height:1.5;margin:0 0 18px;display:flex;gap:14px;align-items:baseline}
+h2 span{font:600 17px monospace;color:#168b78}
+h3{margin:30px 0 8px;font-size:19px}
+a{color:#096e61;text-underline-offset:4px}
+code{background:#e3eee8;color:#115949;padding:2px 5px;border-radius:5px;font: .91em/1.65 Consolas,monospace}
+pre{padding:18px 20px;background:#153e37;border-radius:14px;white-space:pre-wrap}
+pre code{color:#e2f5ee;background:none;padding:0}
+ol,ul{padding-left:1.5em}li{margin:9px 0}li::marker{color:#137262;font-weight:bold}
+table{width:100%;font-size:15px;background:white;border:1px solid #dbe8e0;border-spacing:0;border-radius:15px;overflow:hidden;line-height:1.7}
+td,th{padding:13px 15px;text-align:left;vertical-align:top}
+td{border-top:1px solid #e8efeb}th{background:#e5f1eb;color:#26594d}
+td:first-child{font-weight:600;width:23%}tr:hover td{background:#f3faf6}
+.search{display:flex;align-items:center;gap:16px;margin:18px 0}
+input{font:inherit;min-width:0;flex:1;padding:9px 16px;border:1px solid #cbded6;border-radius:12px;background:white;outline-color:#647e77}
+output{font-size:14px;color:#416c60}
+.flow{border-radius:18px;padding:22px;background:#e2eee8;text-align:center;color:#2a685a;font-size:14px}
+.flow b{display:block;background:#fff;padding:12px;border-radius:12px;font:600 16px/1.6 Consolas,monospace}
+.flow small{display:block;font:14px/1.6 system-ui;color:#41665d}
+.flow .core{background:#166956;color:white}.core small{color:white}
+.flow div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.flow span{display:block;padding:6px}
+@media(max-width:850px){main{display:block;padding:0 16px 50px}aside{position:static;height:auto;padding:20px 0 0}aside small{display:none}nav{display:flex;overflow:auto;margin-top:10px}nav a{white-space:nowrap;padding:6px 10px}header{margin-top:12px}section{padding:24px 0}body{font-size:15px}.flow{padding:14px}.flow div{grid-template-columns:1fr}thead{display:none}table,tbody,tr,td{display:block}tr[hidden]{display:none}td,td:first-child{width:100%;border:none;padding:4px 14px}tr{padding:9px 0;border-bottom:1px solid #e8efeb}td:first-child{color:#135f52}}
+</style>
+<main>
+<aside><a class="brand" href="#top" style="text-decoration:none"><svg viewBox="0 0 36 36" fill="none" stroke="white" stroke-width="1.5"><circle cx="18" cy="18" r="18" fill="#168b78" stroke="none"/><circle cx="18" cy="18" r="11"/><ellipse cx="18" cy="18" rx="5" ry="11"/><path d="M7 18h22M9 12q9 4 18 0M9 24q9-4 18 0"/></svg>TerraMind</a><small>手册目录</small><nav><a href="#s1"><b>01</b>第一次修改</a><a href="#s2"><b>02</b>按功能查文件</a><a href="#s3"><b>03</b>项目架构</a><a href="#s4"><b>04</b>学习与复习</a><a href="#s5"><b>05</b>资料与存储</a><a href="#s6"><b>06</b>修改示例</a><a href="#s7"><b>07</b>验证与发布</a></nav></aside>
+<article id="top"><header><small>开发入门　/　ca83d0a</small><h1>代码导览与修改手册</h1><p>第一次改代码，先试着调整首页字号。已有具体想法，就按页面或功能找文件。</p><a href="#s1">开始第一个练习</a><a href="#s2">查找源码</a><a href="#s3">查看架构图</a></header>
+<p>文中的路径从项目根目录算起。点击文件名可在新标签页查看本地文件，也可以在 VS Code 中按 Ctrl + P 输入文件名打开。</p>
+<section id="s1"><h2><span>01</span>第一次动手，给自己五分钟</h2><p>先试着把首页 Learn 和 Review 从最大 20px 改到 22px。这个练习不会修改学习记录。</p>
+<ol>
+<li>在 VS Code 里选「文件 → 打开文件夹」，打开 <code>C:\Projects\Active\TerraMind</code>。看到 <code>package.json</code>、<code>src</code> 和 <code>docs</code> 就找对了。</li>
+<li>如果 <a target="_blank" rel="noopener" href="http://127.0.0.1:4173/">本地首页</a> 已经能打开，直接进入下一步。否则选「终端 → 新建终端」，执行 <code>npm run dev</code>，保持终端打开。全新下载的项目要先安装 Node.js 24 并执行一次 <code>npm ci</code>。</li>
+<li>按 <strong>Ctrl + P</strong>，输入 <code>src/index.css</code>。按 <strong>Ctrl + F</strong> 搜索 <code>.terra-entry-title</code>，找到含有 <code>clamp</code> 的那一行。</li>
+<li>只把第三个数 <code>1.25rem</code> 改成 <code>1.375rem</code>，按 <strong>Ctrl + S</strong> 保存。下面是改完的样子，直接修改原来的规则即可。</li>
+</ol>
+<pre><code class="language-css">.terra-entry-title { font-size: clamp(1.125rem, 5.2vw, 1.375rem); font-weight: 500; }
+</code></pre>
+<ol start="5">
+<li>在宽度约 496px 的窗口查看效果。想恢复原状，在编辑器按 <strong>Ctrl + Z</strong> 再保存。</li>
+</ol>
+<p><strong>改了却没变化？</strong> <code>clamp(下限, 随屏幕变化的值, 上限)</code> 会把字号限制在一个范围里。默认根字号为 16px 时，496px 宽的屏幕上，<code>5.2vw</code> 约为 25.8px，所以会用上限 22px。375px 宽时只算出 19.5px，改上限就看不出差别。低高度横屏还有另一条 <code>.terra-entry-title</code> 规则。按 F12 检查文字，在「样式」里可以看到当前生效的规则。</p>
+</section>
+<section id="s2"><h2><span>02</span>想改哪里，先打开哪个文件</h2><p>按 <strong>Ctrl + Shift + F</strong> 可以搜索整个项目。先搜界面上能看见的原话，再搜下面的英文关键词。如果结果里出现 <code>.test.tsx</code>，那通常是验证页面行为的测试。</p>
+<div class="search"><input type="search" aria-label="查找源码" placeholder="试试「国旗」「壁纸」或 QuizCard"><output></output></div><table>
+<thead>
+<tr>
+<th>想改的内容</th>
+<th>先看这里</th>
+<th>搜索关键词或注意事项</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>首页两个按钮的文字、数字</td>
+<td><a target="_blank" rel="noopener" href="../src/App.tsx">App.tsx</a></td>
+<td><code>Learn</code>、<code>Review</code>、<code>studyCount</code>、<code>summary.dueCount</code>。复习数字按国家计数</td>
+</tr>
+<tr>
+<td>首页按钮的大小、透明度、主题色</td>
+<td><a target="_blank" rel="noopener" href="../src/index.css">index.css</a></td>
+<td><code>.terra-entry</code>、<code>--home-surface</code>、<code>--color-forest</code>。改主题色会影响多个页面</td>
+</tr>
+<tr>
+<td>首页随机国旗和国家名</td>
+<td><a target="_blank" rel="noopener" href="../src/components/HomeFlag.tsx">HomeFlag.tsx</a></td>
+<td>切换顺序看组件，淡入淡出看 CSS 的 <code>flag-fade</code></td>
+</tr>
+<tr>
+<td>首页壁纸、背景图和模糊程度</td>
+<td><a target="_blank" rel="noopener" href="../src/wallpaper.ts">wallpaper.ts</a>、<a target="_blank" rel="noopener" href="../src/index.css">index.css</a></td>
+<td><code>landscapes</code>、<code>.session-screen::before</code></td>
+</tr>
+<tr>
+<td>学习时的国旗题、自评和提示</td>
+<td><a target="_blank" rel="noopener" href="../src/components/StudyCard.tsx">StudyCard.tsx</a>、<a target="_blank" rel="noopener" href="../src/components/RecallHint.tsx">RecallHint.tsx</a></td>
+<td><code>choices</code>、<code>stage</code>、<code>recall</code>、<code>choose</code></td>
+</tr>
+<tr>
+<td>答题后展示的知识页</td>
+<td><a target="_blank" rel="noopener" href="../src/components/CountryCard.tsx">CountryCard.tsx</a></td>
+<td><code>mode</code> 决定显示哪一版。学习页搜 <code>study</code>，复习详情搜 <code>details</code></td>
+</tr>
+<tr>
+<td>顶部回看、返回上一题、星标、熟、纠错</td>
+<td><a target="_blank" rel="noopener" href="../src/components/CountryTools.tsx">CountryTools.tsx</a>、<a target="_blank" rel="noopener" href="../src/App.tsx">App.tsx</a></td>
+<td>前者画按钮，后者处理 <code>toggleLookback</code>、<code>familiarPrevious</code> 和 <code>familiarReview</code></td>
+</tr>
+<tr>
+<td>复习题目、选项及反馈</td>
+<td><a target="_blank" rel="noopener" href="../src/components/QuizCard.tsx">QuizCard.tsx</a>、<a target="_blank" rel="noopener" href="../src/domain/quiz.ts">quiz.ts</a>、<a target="_blank" rel="noopener" href="../src/domain/review-quiz.ts">review-quiz.ts</a></td>
+<td>自评问法在组件，普通四选一在 <code>buildQuiz</code>，地图题在 <code>reviewQuiz</code></td>
+</tr>
+<tr>
+<td>完成页短句、烟花和玻璃按钮</td>
+<td><a target="_blank" rel="noopener" href="../src/components/Completion.tsx">Completion.tsx</a>、<a target="_blank" rel="noopener" href="../src/components/completion.css">completion.css</a></td>
+<td><code>phrases</code>、<code>colors</code>、<code>completion-spark</code>、<code>.completion button</code></td>
+</tr>
+<tr>
+<td>图鉴、筛选、国家详情</td>
+<td><a target="_blank" rel="noopener" href="../src/components/Atlas.tsx">Atlas.tsx</a>、<a target="_blank" rel="noopener" href="../src/components/atlas.css">atlas.css</a></td>
+<td><code>visible</code>、<code>Details</code>、<code>onlyFavorites</code>。图鉴详情与答题后的知识页分别实现</td>
+</tr>
+<tr>
+<td>收藏如何保存</td>
+<td><a target="_blank" rel="noopener" href="../src/components/useFavorites.ts">useFavorites.ts</a></td>
+<td><code>terramind-favorites</code>，按国家 ID 保存</td>
+</tr>
+<tr>
+<td>地图的样式和操作</td>
+<td><a target="_blank" rel="noopener" href="../src/components/WorldMap.tsx">WorldMap.tsx</a>、<a target="_blank" rel="noopener" href="../src/components/QuizMap.tsx">QuizMap.tsx</a></td>
+<td>前者是图鉴中可以选国家的大地图，后者用于题目和学习知识页</td>
+</tr>
+<tr>
+<td>每日数量、预计完成日、日历</td>
+<td><a target="_blank" rel="noopener" href="../src/components/StudyPlan.tsx">StudyPlan.tsx</a>、<a target="_blank" rel="noopener" href="../src/components/LearningCalendar.tsx">LearningCalendar.tsx</a>、<a target="_blank" rel="noopener" href="../src/domain/calendar.ts">calendar.ts</a></td>
+<td>数量选择器搜 <code>selectGoal</code>，日期计算搜 <code>expectedFinish</code></td>
+</tr>
+<tr>
+<td>本地日期测试和重置</td>
+<td><a target="_blank" rel="noopener" href="../src/components/DevTools.tsx">DevTools.tsx</a>、<a target="_blank" rel="noopener" href="../src/domain/simulation.ts">simulation.ts</a></td>
+<td>入口在 <code>App.tsx</code>，由 <code>import.meta.env.DEV</code> 控制</td>
+</tr>
+</tbody></table>
+</section>
+<section id="s3"><h2><span>03</span>整个项目是怎样连起来的</h2><p>TerraMind 是一个在浏览器里运行的 React 单页应用。浏览器只打开一个网页，点击 Learn、Review 或图鉴时，React 改变正在显示的内容。GitHub Pages 提供网页文件，用户进度由浏览器自己保存。</p>
+<div class="flow"><b>index.html → main.tsx<small>打开网页，加载样式、壁纸和 React</small></b><span>↓ 启动应用</span><b class="core">App.tsx<small>决定当前页面、展示哪一题和何时保存记录</small></b><span>↕ 传入数据，接收操作和计算结果</span><div><b>components<small>按钮、页面和交互</small></b><b>domain<small>选题、计分与复习日期</small></b><b>data<small>国家资料与地图</small></b></div><span>↕ App 和相关模块读写学习记录</span><b>浏览器存储<small>IndexedDB · localStorage · sessionStorage</small></b></div>
+<p>沿着 <a target="_blank" rel="noopener" href="../index.html">index.html</a> → <a target="_blank" rel="noopener" href="../src/main.tsx">main.tsx</a> → <a target="_blank" rel="noopener" href="../src/App.tsx">App.tsx</a> 依次点开，就能跟到首页。<code>App.tsx</code> 中的 <code>screen</code> 有五种取值。</p>
+<table>
+<thead>
+<tr>
+<th><code>screen</code></th>
+<th>你看到的页面</th>
+<th>主要组成</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>home</code></td>
+<td>首页</td>
+<td><code>HomeFlag</code> 和直接写在 App 里的入口按钮</td>
+</tr>
+<tr>
+<td><code>study</code></td>
+<td>学习</td>
+<td><code>StudyCard</code> 出题，<code>CountryCard</code> 展示知识</td>
+</tr>
+<tr>
+<td><code>review</code></td>
+<td>复习</td>
+<td><code>QuizCard</code> 出题，<code>CountryCard</code> 展示知识</td>
+</tr>
+<tr>
+<td><code>atlas</code></td>
+<td>学习图鉴</td>
+<td><code>Atlas</code> 自己管理列表、地图、详情的前后顺序</td>
+</tr>
+<tr>
+<td><code>plan</code></td>
+<td>学习计划</td>
+<td><code>StudyPlan</code> 和 <code>LearningCalendar</code></td>
+</tr>
+</tbody></table>
+<p>学习与复习共用完成页 <code>Completion</code>。当前没有下一道题要展示时才显示它，所以找不到单独的 <code>screen = &#39;completion&#39;</code>。</p>
+<h3>读懂常见写法</h3>
+<table>
+<thead>
+<tr>
+<th>代码</th>
+<th>可以怎样理解</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.tsx</code> / <code>.ts</code> / <code>.css</code> / <code>.json</code></td>
+<td>含界面的代码 / 逻辑或类型 / 外观 / 结构化资料</td>
+</tr>
+<tr>
+<td><code>import ... from ...</code></td>
+<td>从另一个文件拿来使用。<code>@/</code> 指向 <code>src/</code>，<code>../</code> 表示上一级目录</td>
+</tr>
+<tr>
+<td><code>const [screen, setScreen] = useState(...)</code></td>
+<td><code>screen</code> 是现在的页面，调用 <code>setScreen</code> 会让 React 按新值更新界面</td>
+</tr>
+<tr>
+<td><code>onClick={() =&gt; setScreen(&#39;plan&#39;)}</code></td>
+<td>用户点击时切换到学习计划。按 Ctrl 点函数名可以跳转到定义</td>
+</tr>
+<tr>
+<td><code>&lt;StudyCard country={current} onAnswer={recordStudy} /&gt;</code></td>
+<td>简化示例。App 传入当前国家，子组件答题后调用 App 提供的处理函数</td>
+</tr>
+<tr>
+<td><code>className=&quot;terra-entry-title&quot;</code></td>
+<td>去 CSS 搜 <code>.terra-entry-title</code>。如果看到 <code>text-sm</code>、<code>px-4</code> 这类短词，通常是 Tailwind 样式，直接在组件里改</td>
+</tr>
+<tr>
+<td><code>条件 ? A : B</code></td>
+<td>条件成立用 A，否则用 B。<code>条件 &amp;&amp; &lt;组件 /&gt;</code> 表示满足条件才显示</td>
+</tr>
+</tbody></table>
+<p><strong>目录怎么分工</strong>　<code>src/components/</code> 管界面，<code>src/domain/</code> 管规则和存储，<code>src/data/</code> 管地理资料，<code>src/assets/</code> 存放由代码导入的图片，<code>public/</code> 存放直接使用的资源。<code>scripts/</code> 是开发时执行的脚本，<code>docs/</code> 是说明资料。<code>dist/</code> 由构建生成，<code>node_modules/</code> 由 npm 安装，直接修改这两个目录的内容容易在下次构建或安装时丢失。</p>
+</section>
+<section id="s4"><h2><span>04</span>跟着法国走一遍，理解进度怎样保存</h2><p>假设 1 月 1 日开始学法国。下面的日期只用于解释规则，可以在本地测试工具中模拟。</p>
+<h3>从第一次认识到次日复习</h3>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>代码做了什么</th>
+<th>去哪里找</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>点 Learn</td>
+<td><code>selectStudyCards</code> 从已有记录和每日计划中选出待学国家，App 取当前国家</td>
+<td><a target="_blank" rel="noopener" href="../src/domain/progress.ts">progress.ts</a></td>
+</tr>
+<tr>
+<td>看到法国国旗，点「认识」</td>
+<td><code>StudyCard</code> 调用 <code>onAnswer(true)</code>，对应 App 里的 <code>recordStudy</code></td>
+<td><a target="_blank" rel="noopener" href="../src/components/StudyCard.tsx">StudyCard.tsx</a></td>
+</tr>
+<tr>
+<td>第一个圆点亮起</td>
+<td><code>recordLearningResult</code> 把 <code>consecutiveSuccesses</code> 加一。App 更新画面，并通过 <code>persistStudy</code> 写入数据库</td>
+<td><a target="_blank" rel="noopener" href="../src/App.tsx">App.tsx</a></td>
+</tr>
+<tr>
+<td>点「下一个」</td>
+<td><code>advanceStudy</code> 放开当前知识页，继续轮换。加分发生在答题时，点「下一个」不会再加一次</td>
+<td><a target="_blank" rel="noopener" href="../src/App.tsx">App.tsx</a></td>
+</tr>
+<tr>
+<td>第三次记对</td>
+<td><code>status</code> 变成 <code>review</code>，<code>learningCompletedDate</code> 记为 1 月 1 日，<code>nextReviewDate</code> 设为 1 月 2 日</td>
+<td><a target="_blank" rel="noopener" href="../src/domain/progress.ts">progress.ts</a></td>
+</tr>
+<tr>
+<td>1 月 2 日点 Review</td>
+<td><code>prepareReview</code> 调用 <code>buildReviewQueue</code>。法国占三个题位，每轮一个</td>
+<td><a target="_blank" rel="noopener" href="../src/domain/review-queue.ts">review-queue.ts</a></td>
+</tr>
+</tbody></table>
+<p>学习题型由 src/domain/study-quiz.ts 的 studyFormat 决定。0 点时自评、看旗选国、看国选旗分别占 50%、30%、20%。1 点时两种国旗选择题占 60%、40%。2 点时按 finalFormats 抽取地图和知识题。答错退一点，最低为零。studyFormats 按国家记录已答题型，优先出没做过的题型，用完后轮换。进度动效在 src/components/StudyDots.tsx 和 src/index.css 中。点「看答案」保留已有圆点。直接点「熟」走 <code>markCardFamiliar</code>，按当前设置 14 天后再复习，所以第二天看不到它是正常的。</p>
+<h3>复习时为什么有两份进度</h3>
+<p>假设法国的三题分别是国旗、语言、首都，只有语言答错。<code>saveReviewAnswer</code> 在一次数据库事务中保存两类结果。事务可以避免只写成功其中一份。</p>
+<ul>
+<li><strong>国家进度</strong>由 <code>recordRound</code> 汇总。前两题先记下完成轮次和是否出错。第三题后，<code>recordReviewResult</code> 根据整组结果安排日期。这个例子中，法国会在 1 月 3 日再出现。</li>
+<li><strong>知识点进度</strong>由 <a target="_blank" rel="noopener" href="../src/domain/knowledge.ts">knowledge.ts</a> 的 <code>recordKnowledgeResult</code> 更新。国旗、语言、首都等各有自己的记录。图鉴的金色高亮要看 <code>isCountryMastered</code>，要求每个可出题的知识点都有记录、等级至少为 3 且 <code>peeked</code> 为假。点一次「熟」不保证出现金色高亮。</li>
+</ul>
+<p>三题全对会升一级，按 <code>[1, 3, 7, 14, 30, 60]</code> 天安排复习。从等级 0 开始，1 月 2 日全对会升到等级 1，下次是 1 月 5 日。没有错题但看过答案会保留等级，次日再练。</p>
+<p><strong>容易混淆的三个数字</strong></p>
+<table>
+<thead>
+<tr>
+<th>数字</th>
+<th>控制什么</th>
+<th>修改时还要看哪里</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>学习的 3 个点</td>
+<td><code>progress.ts</code> 的 <code>consecutiveSuccesses &lt; 3</code></td>
+<td><code>markCardFamiliar</code>、<code>StudyCard</code> 和 <code>StudyDots</code> 的点数及进度标签</td>
+</tr>
+<tr>
+<td>复习的 3 轮</td>
+<td><code>review-queue.ts</code> 的 <code>ROUNDS</code></td>
+<td>队列生成、轮次汇总、已有的当日未完成记录和相关测试</td>
+</tr>
+<tr>
+<td>「熟」的等级 3</td>
+<td><code>REVIEW_INTERVALS[3]</code></td>
+<td>数组从 0 开始，第 4 项是 14 天。直接修改这一项也会改变普通等级 3 的间隔</td>
+</tr>
+</tbody></table>
+<h3>回看为什么能回到原题</h3>
+<p>在 <a target="_blank" rel="noopener" href="../src/App.tsx">App.tsx</a> 搜 <code>lookingBack</code>。<code>previous</code> 保存上一题的国家信息，<code>Activity</code> 隐藏当前题并保留界面状态。回看时额外显示上一国的 <code>CountryCard</code>，底部「返回」和顶部反向箭头都调用 <code>toggleLookback</code>。回看本身不改记录。改「熟」时要分清当前国家 <code>current</code> 和回看的 <code>previous.country</code>，否则可能把另一个国家标成已完成。</p>
+</section>
+<section id="s5"><h2><span>05</span>资料、记录和缓存分别放在哪里</h2><h3>例子一，核对法国的资料</h3>
+<p>打开 <a target="_blank" rel="noopener" href="../src/data/countries.ts">countries.ts</a>，这里将多份资料合并为页面使用的 <code>Country</code>。法国同时有 <code>france</code> 和 <code>FR</code> 两个标识，作用不同。</p>
+<table>
+<thead>
+<tr>
+<th>想检查什么</th>
+<th>文件和搜索方法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>国名、正式名称、语言、人口、地理位置、资料来源</td>
+<td><a target="_blank" rel="noopener" href="../src/data/country-source.json">country-source.json</a> 搜 <code>&quot;id&quot;: &quot;france&quot;</code>，核对 <code>language</code>、<code>population</code>、<code>region</code>、<code>sourceUrl</code> 等字段</td>
+</tr>
+<tr>
+<td>首都</td>
+<td><a target="_blank" rel="noopener" href="../src/data/capital-names-zh.json">capital-names-zh.json</a> 搜 <code>&quot;FR&quot;: &quot;巴黎&quot;</code>。合并时首都取自这里</td>
+</tr>
+<tr>
+<td>国旗</td>
+<td><a target="_blank" rel="noopener" href="../src/data/flags.ts">flags.ts</a> 的 <code>localFlag</code> 把 <code>FR</code> 转成小写，加载 <a target="_blank" rel="noopener" href="../public/flags/fr.png">public/flags/fr.png</a></td>
+</tr>
+<tr>
+<td>地图标记与轮廓</td>
+<td><a target="_blank" rel="noopener" href="../src/data/map-points.json">map-points.json</a> 是标记点，<a target="_blank" rel="noopener" href="../src/data/map-shapes.ts">map-shapes.ts</a> 处理底图轮廓。修改 <code>region</code> 文字不会移动标记</td>
+</tr>
+<tr>
+<td>易混国旗</td>
+<td><a target="_blank" rel="noopener" href="../src/domain/flag-choices.ts">flag-choices.ts</a> 选干扰项，<a target="_blank" rel="noopener" href="../src/data/flag-neighbors.json">flag-neighbors.json</a> 存相似列表，<a target="_blank" rel="noopener" href="../src/data/flag-cues.json">flag-cues.json</a> 存辨析提示</td>
+</tr>
+</tbody></table>
+<p>改人口时保留统计时间和来源。JSON 的键和文字用英文双引号，最后一项后面不加逗号。保存后到「学习图鉴 → 搜索法国 → 国家详情」检查，不必等随机题抽到它。涉及资料时参考 <a target="_blank" rel="noopener" href="data-sources.md">资料口径</a>。</p>
+<p>不要为了修改中文名称而改 <code>id</code> 或 <code>code</code>。<code>id</code> 关联历史进度和收藏，<code>code</code> 关联首都、国旗和地图标记。改错可能导致旧进度找不到，或出现图片加载失败。</p>
+<h3>浏览器里保存的内容</h3>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>内容</th>
+<th>对应代码</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>React 当前状态</td>
+<td>当前页面、当前题、回看对象、暂时显示的答案</td>
+<td><a target="_blank" rel="noopener" href="../src/App.tsx">App.tsx</a> 和各组件</td>
+</tr>
+<tr>
+<td>IndexedDB → <code>terramind</code></td>
+<td><code>cardProgress</code> 保存每国进度，<code>knowledgeProgress</code> 保存知识点记录</td>
+<td><a target="_blank" rel="noopener" href="../src/domain/database.ts">database.ts</a></td>
+</tr>
+<tr>
+<td>localStorage</td>
+<td>每日目标、学习日期、未完成计划日期、收藏</td>
+<td><a target="_blank" rel="noopener" href="../src/domain/storage.ts">storage.ts</a>、<a target="_blank" rel="noopener" href="../src/domain/calendar.ts">calendar.ts</a>、<a target="_blank" rel="noopener" href="../src/components/useFavorites.ts">useFavorites.ts</a></td>
+</tr>
+<tr>
+<td>sessionStorage</td>
+<td>当前标签页的壁纸选择和开发版模拟日期</td>
+<td><a target="_blank" rel="noopener" href="../src/wallpaper.ts">wallpaper.ts</a>、<a target="_blank" rel="noopener" href="../src/domain/simulation.ts">simulation.ts</a></td>
+</tr>
+<tr>
+<td>PWA 缓存</td>
+<td>已下载的网页、脚本、图片等离线资源</td>
+<td><a target="_blank" rel="noopener" href="../vite.config.ts">vite.config.ts</a> 中的 <code>VitePWA</code></td>
+</tr>
+</tbody></table>
+<p>在 Chrome 或 Edge 按 F12 → Application（应用）→ IndexedDB → terramind → cardProgress，查看 <code>france</code> 的记录。需要时点表格里的刷新按钮。先只读查看，<strong>别点 Clear site data</strong>，这会一起清掉学习记录。</p>
+<p>本地地址和线上地址分别保存进度。即使在同一台电脑，<code>localhost</code> 和 <code>127.0.0.1</code> 也会分开存储。做破坏性测试时可以用单独的浏览器配置文件。恢复真实日期只会切换日期，模拟期间写入的答题记录仍会保留。</p>
+</section>
+<section id="s6"><h2><span>06</span>再试三处常见修改</h2><h3>给完成页多加一句话</h3>
+<p>在 <a target="_blank" rel="noopener" href="../src/components/Completion.tsx">Completion.tsx</a> 搜 <code>const phrases</code>，把这一行改为下方内容。只在数组末尾新增一句，保留原有选项。</p>
+<pre><code class="language-ts">const phrases = [&#39;拿下！&#39;, &#39;easy~&#39;, &#39;简简单单&#39;, &#39;毫无难度&#39;, &#39;我真棒&#39;, &#39;好舒服啊&#39;, &#39;又近了一步！&#39;]
+</code></pre>
+<p>当天没有到期国家时，点 Review 就能看到完成页。短句随机抽取，新句子不一定第一次就出现。想改按钮形状或透明度，打开 <a target="_blank" rel="noopener" href="../src/components/completion.css">completion.css</a> 搜 <code>.completion button</code>，只改这条规则即可。</p>
+<h3>加一张首页壁纸</h3>
+<p>把 <code>coast.webp</code> 放入 <code>src/assets/landscapes/</code>，打开 <a target="_blank" rel="noopener" href="../src/wallpaper.ts">wallpaper.ts</a>，在顶部添加导入，并替换原来的 <code>landscapes</code> 定义。保留原有四行图片导入。</p>
+<pre><code class="language-ts">import coast from &#39;./assets/landscapes/coast.webp&#39;
+
+const landscapes = { dunes, marsh, terraces, volcano, coast }
+</code></pre>
+<p><a target="_blank" rel="noopener" href="../src/main.tsx">main.tsx</a> 启动时会把选中的图片赋给 <code>--home-wallpaper</code>。首页和学习、复习页共用它。刷新时仍看到旧图是因为当前标签页记住了选择。想指定查看新图，可以在本地页面的开发者工具 → Application → Session Storage 中，把 <code>terramind.wallpaper</code> 的值改为 <code>coast</code> 再刷新。测试后只删除这一项即可恢复随机选择。</p>
+<h3>把国旗四选一从 15% 调到 20%</h3>
+<p>打开 <a target="_blank" rel="noopener" href="../src/domain/review-queue.ts">review-queue.ts</a>，在 <code>formats</code> 中找到下面两种题型，<strong>只替换对应两行</strong>，其余题型保持原样。示例把地图定位的 5 个百分点分给国旗四选一。</p>
+<pre><code class="language-ts">{ topic: &#39;flag&#39;, weight: 20 },
+{ topic: &#39;region&#39;, weight: 13, mapMode: &#39;locate&#39; },
+</code></pre>
+<p>不要改带 <code>selfCheck: true</code> 的国旗自评行。这里的数字是相对权重，抽题前会排除资料不足的题型，再按剩余权重分配。单独做十道题不一定刚好出现两道国旗四选一。修改后检查 <a target="_blank" rel="noopener" href="../src/domain/review-queue.test.ts">复习队列测试</a> 和 README 的权重表。</p>
+</section>
+<section id="s7"><h2><span>07</span>保存后，怎样确认自己改对了</h2><table>
+<thead>
+<tr>
+<th>改了什么</th>
+<th>最快的检查方法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>字号、按钮、颜色</td>
+<td>本地按 F12，切换设备工具栏，用 320px、390px、496px 和横屏检查文字是否换行、按钮是否被遮住</td>
+</tr>
+<tr>
+<td>学习规则</td>
+<td>在单独的测试环境把每日目标设为 1，连续通过国旗初识、国旗辨认和地图或知识题，再用首页测试工具前进一天，看 Review 是否显示 1</td>
+</tr>
+<tr>
+<td>复习、回看或收藏</td>
+<td>用两个国家测试。回看 A 后返回 B，确认 B 的题目没变，刷新后检查 A 的收藏和已保存进度</td>
+</tr>
+<tr>
+<td>地图</td>
+<td>同时检查图鉴大地图和答题小地图，再运行 <code>node scripts/check-map.mjs</code>。该脚本用于数据一致性检查，不能证明国界资料已通过官方核验</td>
+</tr>
+</tbody></table>
+<p>准备提交前，在项目根目录另开一个终端，按顺序运行。报错时先看第一条错误的文件名和行号。</p>
+<pre><code class="language-powershell">npm run lint
+npm test -- --run
+npm run build
+git status --short
+git diff
+</code></pre>
+<p><code>npm run build</code> 会先做 TypeScript 类型检查。<code>git status</code> 会列出新增和修改的文件，<code>git diff</code> 默认不展示未跟踪的新文件。只改一个地方时，优先检查对应文件，避免把临时测试内容一起提交。</p>
+<h3>为什么本地改完，手机上没变</h3>
+<ol>
+<li>本地保存只更新 <a target="_blank" rel="noopener" href="http://127.0.0.1:4173/">开发版</a>。线上地址是 <a target="_blank" rel="noopener" href="https://1551156271-coder.github.io/TerraMind/">GitHub Pages</a>。</li>
+<li>推送到 <code>main</code> 才会触发 <a target="_blank" rel="noopener" href="../.github/workflows/pages.yml">发布工作流</a>。它依次检查代码、地图、测试和生产构建，确认不含测试工具标识后发布。无需手动修改 <code>gh-pages</code>。</li>
+<li>查看 <a target="_blank" rel="noopener" href="https://github.com/1551156271-coder/TerraMind/actions/workflows/pages.yml">Actions 运行结果</a>，再把 <a target="_blank" rel="noopener" href="https://1551156271-coder.github.io/TerraMind/version.txt">线上版本号</a> 和终端中 <code>git rev-parse HEAD</code> 的结果对照。</li>
+<li>若版本一致，手机仍显示旧界面，关闭所有 TerraMind 标签页和已安装的应用，再联网打开。只修改 README 时，变化会出现在仓库首页。</li>
+</ol>
+<p>遇到不确定的代码时，先在 VS Code 中按 <strong>Ctrl + Shift + F</strong> 搜函数名。比如搜索 <code>markCardFamiliar</code>，可以同时看到它在哪里定义、谁在调用、测试期望什么结果。沿着这三处读，通常就能判断改动会影响哪些页面。</p>
+</section>
+</article></main>
+<script>
+const box=document.querySelector('input'),rows=[...document.querySelectorAll('#s2 tbody tr')],result=document.querySelector('output')
+function filter(){
+  const value=box.value.trim().toLowerCase()
+  rows.forEach(r=>{const paths=[...r.querySelectorAll('a')].map(a=>a.getAttribute('href')).join(' ');r.hidden=!(r.textContent+' '+paths).toLowerCase().includes(value)})
+  const count=rows.filter(r=>!r.hidden).length
+  result.textContent=count?count+' 项':'未找到，请换个词'
+}
+box.addEventListener('input',filter)
+filter()
+const sections=[...document.querySelectorAll('section')]
+function update(){let current=sections.filter(s=>s.getBoundingClientRect().top<130).pop()||sections[0]
+document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+current.id))}
+addEventListener('scroll',update,{passive:true});update()
+</script></html>

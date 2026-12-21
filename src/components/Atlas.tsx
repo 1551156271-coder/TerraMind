@@ -138,7 +138,7 @@ export function Atlas({ entries, knowledge, onBack }: {
   })
   return <main className="atlas">
     <header className="study-plan-header">
-      <button className="plan-back" aria-label={previous?.kind === 'details' ? '返回国家详情' : previous ? '返回学习图鉴' : '返回主页'} onClick={goBack}><ChevronLeft /></button>
+      <button data-edge-back className="plan-back" aria-label={previous?.kind === 'details' ? '返回国家详情' : previous ? '返回学习图鉴' : '返回主页'} onClick={goBack}><ChevronLeft /></button>
       <h1>{selected ? '国家详情' : '学习图鉴'}</h1>
       {selected && <Favorite id={selected.id} favorites={favorites} />}
     </header>

@@ -1,3 +1,4 @@
+import { StudyDots } from './StudyDots'
 import cues from '../data/flag-cues.json'
 import { localFlag } from '../data/flags'
 import { lazy, Suspense, useState } from 'react'
@@ -5,11 +6,12 @@ import type { Country } from '../data/countries'
 
 const LocationMap = lazy(() => import('./QuizMap'))
 
-export function CountryCard({ country, mode, mistaken, successes = 0, onResult, onAdvance, advanceLabel = '下一个' }: {
+export function CountryCard({ country, mode, mistaken, successes = 0, from, onResult, onAdvance, advanceLabel = '下一个' }: {
   country: Country
   mode: 'study' | 'details' | 'review' | 'recap'
   mistaken?: Country
   successes?: number
+  from?: number
   onResult?: (remembered: boolean | 'fuzzy') => void
   advanceLabel?: string
   onAdvance?: () => void
@@ -27,9 +29,7 @@ export function CountryCard({ country, mode, mistaken, successes = 0, onResult, 
 
   return <article className="country-card relative" data-mode={mode}>
     {mode === 'study' ? (
-      <div className="study-dots" role="img" aria-label={`学习进度：${Math.min(3, successes)}/3`}>
-        {[0, 1, 2].map(index => <span key={index} data-active={index < successes} />)}
-      </div>
+      <StudyDots points={successes} from={from} />
     ) : <span className="eyebrow">到期复习</span>}
     {!imageFailed
       ? <img className="flag" src={localFlag(country)} alt={`${country.name}国旗`} onError={() => setImageFailed(true)} />

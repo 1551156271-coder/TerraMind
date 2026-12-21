@@ -1,3 +1,5 @@
+import type { StudyFormat } from './domain/study-quiz'
+import { useEdgeBack } from './components/useEdgeBack'
 import { Completion } from './components/Completion'
 import { CountryTools } from './components/CountryTools'
 import { DevTools } from './components/DevTools'
@@ -33,7 +35,9 @@ type Screen = 'home' | 'study' | 'review' | 'plan' | 'atlas'
 export default function App() {
   const [progress, setProgress] = useState<CardProgress[]>([])
   const [screen, setScreen] = useState<Screen>('home')
+  useEdgeBack(screen !== 'home')
   const [dailyLimit, setDailyLimit] = useState(loadDailyLimit)
+  const [finishingStudy, setFinishingStudy] = useState(false)
   const [studyHold, setStudyHold] = useState<string | null>(null)
   const [turn, setTurn] = useState(0)
   const [previous, setPrevious] = useState<{ country: Country; mistaken?: Country; successes?: number; familiar?: boolean } | null>(null)
@@ -115,7 +119,7 @@ export default function App() {
           previous ?? createKnowledgeProgress(country.id, question.topic), correct, day,
         )
         const points = [...records.filter((point) => point.id !== updated.id), updated]
-        const card = recordRound(previousCard, correct, day, question.round)
+        const card = recordRound(previousCard, correct, day, question.round, question)
         await database.knowledgeProgress.put(updated)
         await database.cardProgress.put(card)
         return { card, points }
@@ -133,9 +137,17 @@ export default function App() {
   }
 
   const advanceStudy = () => {
+    setFinishingStudy(false)
     setStudyHold(null)
     setTurn(value => value + 1)
   }
+
+  const finishShortcut = useEffectEvent(advanceStudy)
+  useEffect(() => {
+    if (!finishingStudy) return
+    const timer = window.setTimeout(() => finishShortcut(), 680)
+    return () => window.clearTimeout(timer)
+  }, [finishingStudy])
 
   const persistStudy = async (card: CardProgress) => {
     setSavingStudy(true)
@@ -170,8 +182,8 @@ export default function App() {
     finally { reviewBusy.current = false; setSavingReview(false) }
   }
 
-  const recordStudy = (result: boolean | 'peek' | 'familiar') => {
-    if (screen !== 'study' || !current) return
+  const recordStudy = (result: boolean | 'peek' | 'familiar', kind?: StudyFormat) => {
+    if (screen !== 'study' || !current || finishingStudy) return
     if (result === 'familiar') setPrevious({ country: current, successes: 3 })
     if (studyHold) {
       if (result !== 'familiar') return
@@ -180,7 +192,7 @@ export default function App() {
       const completed = markCardFamiliar(held, day)
       setProgress(items => items.map(item => item.countryId === studyHold ? completed : item))
       void persistStudy(completed)
-      advanceStudy()
+      setFinishingStudy(true)
       return
     }
     const old = queue[0]
@@ -188,8 +200,9 @@ export default function App() {
     const next = result === 'familiar' ? markCardFamiliar(old, day)
       : result === 'peek' ? { ...old, lastStudiedDate: day }
       : recordLearningResult(old, result, day)
-    if (result === 'familiar') advanceStudy()
-    else setStudyHold(old.countryId)
+    if (kind) next.studyFormats = [...(old.studyFormats ?? []).filter(item => item !== kind), kind]
+    if (result === 'familiar') setFinishingStudy(true)
+    setStudyHold(old.countryId)
     setProgress(items => [...items.filter(item => item.countryId !== next.countryId), next])
     setServed((ids) => [...ids.filter((id) => id !== next.countryId), next.countryId])
     void persistStudy(next)
@@ -316,9 +329,9 @@ export default function App() {
             </nav>
           </>
         ) : (
-          <section className="session-page" inert={savingStudy || savingReview || !!unsaved}>
+          <section className="session-page" inert={finishingStudy || savingStudy || savingReview || !!unsaved}>
             <div className="session-nav">
-            <Button aria-label="返回主页" className="-ml-3" variant="ghost" disabled={savingReview || savingStudy} onClick={() => setScreen('home')}>
+            <Button data-edge-back aria-label="返回主页" className="-ml-3" variant="ghost" disabled={savingReview || savingStudy} onClick={() => setScreen('home')}>
               <ChevronLeft size={24} aria-hidden="true" />
             </Button>
             {screen === 'study' && dailyLimit !== null && (
@@ -339,7 +352,7 @@ export default function App() {
               screen === 'review' && question && !reviewHold
                 ? <QuizCard key={`${day}:${current.id}:${question.round}`} country={current} topic={question.topic} mapMode={question.mapMode} selfCheck={question.selfCheck} progress={`${reviewIndex + 1}/${review.length}`} onClose={saveReviewAnswer} />
                 : screen === 'study'
-                  ? <StudyCard key={current.id + ':' + turn} country={current} first={queue[0]?.status === 'new'}
+                  ? <StudyCard key={current.id + ':' + turn} country={current} history={queue[0]?.studyFormats}
                       successes={entries.find(item => item.countryId === current.id)?.consecutiveSuccesses ?? 0}
                       onAnswer={recordStudy} onNext={() => {
                         setPrevious({ country: current, successes: progress.find(item => item.countryId === current.id)?.consecutiveSuccesses })

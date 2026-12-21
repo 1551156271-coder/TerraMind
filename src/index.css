@@ -185,7 +185,7 @@
   .calendar-totals dd { margin-top: 0.35rem; font-size: 1.7rem; font-weight: 750; }
   .goal-sheet { inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 34rem; max-height: 95dvh; overflow-y: auto; padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom)); background: var(--color-paper); color: #17342d; border-radius: 1.6rem 1.6rem 0 0; text-align: center; }
   .goal-sheet::backdrop { background: rgb(14 29 25 / 0.46); }
-  .goal-sheet header { margin-bottom: 0.8rem; }
+  .goal-sheet header { padding-inline: 1rem; margin-bottom: 0.8rem; }
   .goal-sheet header button { justify-self: end; background: #e8ede9; width: 34px; height: 34px; }
   .goal-panel { background: white; padding: 1.1rem 0.8rem; border: 1px solid #e2e8e3; border-radius: 1.2rem; }
   .goal-panel h3 { font-size: 1.05rem; font-weight: 700; }
@@ -549,3 +549,50 @@
 .privacy-link { display: block; margin: 1rem auto; padding: .75rem 1rem; color: #34645c; }
 .privacy-copy { line-height: 1.85; color: #244c43; }
 .privacy-copy h3 { font-weight: 700; margin: 1.3rem 0 .35rem; }
+
+/* Learning feedback stays in the same space as the three dots. */
+.study-dots { position: relative; align-items: center; justify-content: center; min-height: 18px; }
+.study-dots svg { position: absolute; color: var(--color-forest); }
+.study-dots[data-done=true] span { opacity: 0; }
+.study-options[data-flags] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: auto;
+}
+.study-options[data-flags] .quiz-option {
+  position: relative; justify-content: center; padding: 1rem;
+  height: clamp(100px, min(34vw, 20svh), 180px);
+}
+.study-options[data-flags] img {
+  width: 100%; height: 100%; object-fit: contain;
+  filter: drop-shadow(0 1px 2px #10282448);
+}
+.study-options[data-flags] .quiz-mark { position: absolute; right: 4px; bottom: 4px; }
+.study-options[data-flags] [data-result] .quiz-mark { background: white; }
+.study-question:not(:has(> .flag)) h2 { margin: clamp(12px, 4svh, 42px) 0 1rem; font-size: 1.3rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .study-dots [data-change=gain] { animation: dot-gain 400ms ease-out; }
+  .study-dots [data-change=loss] { animation: dot-loss 430ms ease-out; }
+  .study-dots[data-animate=true][data-done=true] span { animation: dot-merge 260ms ease-in both; }
+  .study-dots span:first-child { --shift: calc(100% + .5rem); }
+  .study-dots span:nth-child(3) { --shift: calc(-100% - .5rem); }
+  .study-dots[data-animate=true] svg { animation: study-check 430ms 180ms both; }
+}
+@keyframes dot-gain {
+  45% { transform: translateY(-3px) scale(1.45); box-shadow: 0 0 0 4px #168b7826; }
+}
+@keyframes dot-loss {
+  25% { transform: translateX(-3px); background: var(--quiz-incorrect); }
+  55% { transform: translateX(2px) scale(.7); }
+}
+@keyframes dot-merge {
+  0%, 35% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(var(--shift, 0px)) scale(.4); }
+}
+@keyframes study-check {
+  0% { opacity: 0; transform: translateY(3px) scale(.25); }
+  48% { opacity: 1; transform: translateY(-5px) scale(1.25); }
+  75% { transform: translateY(1px) scale(.93); }
+  100% { opacity: 1; transform: none; }
+}
+
+html:has([data-edge-back]) { overscroll-behavior-x: contain; }
