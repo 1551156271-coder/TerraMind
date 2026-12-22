@@ -213,9 +213,9 @@ git diff
 
 ### 为什么本地改完，手机上没变
 
-1. 本地保存只更新 [开发版](http://127.0.0.1:4173/)。线上地址是 [GitHub Pages](https://1551156271-coder.github.io/TerraMind/)。
+1. 本地保存只更新 [开发版](http://127.0.0.1:4173/)。线上地址是 [GitHub Pages](https://badbadfox.github.io/TerraMind/)。
 2. 推送到 `main` 才会触发 [发布工作流](../.github/workflows/pages.yml)。它依次检查代码、地图、测试和生产构建，确认不含测试工具标识后发布。无需手动修改 `gh-pages`。
-3. 查看 [Actions 运行结果](https://github.com/1551156271-coder/TerraMind/actions/workflows/pages.yml)，再把 [线上版本号](https://1551156271-coder.github.io/TerraMind/version.txt) 和终端中 `git rev-parse HEAD` 的结果对照。
+3. 查看 [Actions 运行结果](https://github.com/BadBadFox/TerraMind/actions/workflows/pages.yml)，再把 [线上版本号](https://badbadfox.github.io/TerraMind/version.txt) 和终端中 `git rev-parse HEAD` 的结果对照。
 4. 若版本一致，手机仍显示旧界面，关闭所有 TerraMind 标签页和已安装的应用，再联网打开。只修改 README 时，变化会出现在仓库首页。
 
 遇到不确定的代码时，先在 VS Code 中按 **Ctrl + Shift + F** 搜函数名。比如搜索 `markCardFamiliar`，可以同时看到它在哪里定义、谁在调用、测试期望什么结果。沿着这三处读，通常就能判断改动会影响哪些页面。

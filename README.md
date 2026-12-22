@@ -1,12 +1,12 @@
 # TerraMind · 世界地理学习
 
-**[在线使用 TerraMind](https://1551156271-coder.github.io/TerraMind/)** · [反馈资料错误](https://github.com/1551156271-coder/TerraMind/issues/new) · [资料来源](docs/data-sources.md)
+**[在线使用 TerraMind](https://badbadfox.github.io/TerraMind/)** · [反馈资料错误](https://github.com/BadBadFox/TerraMind/issues/new) · [资料来源](docs/data-sources.md)
 
 TerraMind 是一款中文地理学习应用，收录 **197 个国家和地区**。从一面国旗开始，在地图上找到它的位置，再通过间隔复习记住首都、语言和人口量级。无需注册，手机和电脑浏览器均可使用。但最好不要在浏览器上使用，体验感会大打折扣。而是通过浏览器把应用部署在桌面上进行使用。
 
 ## 第一次使用
 
-打开 [TerraMind 网站](https://1551156271-coder.github.io/TerraMind/)，点击首页国旗可以随机切换国家。想开始练习，选择 **Learn**。
+打开 [TerraMind 网站](https://badbadfox.github.io/TerraMind/)，点击首页国旗可以随机切换国家。想开始练习，选择 **Learn**。
 
 | 首页入口 | 可以做什么 |
 | --- | --- |
@@ -63,7 +63,7 @@ TerraMind 是一款中文地理学习应用，收录 **197 个国家和地区**�
 使用 React 19、TypeScript、Vite、Tailwind CSS、Dexie 和 vite-plugin-pwa。建议使用与持续集成环境一致的 Node.js 24 和 npm。
 
 ```bash
-git clone https://github.com/1551156271-coder/TerraMind.git
+git clone https://github.com/BadBadFox/TerraMind.git
 cd TerraMind
 npm ci
 npm run dev
@@ -74,7 +74,7 @@ npm run dev
 | 环境 | 日期和测试工具 |
 | --- | --- |
 | 本地开发版 | 首页右上角可模拟日期、前进一天、恢复真实日期和重置本地学习进度。模拟日期在当前标签页刷新后保留。 |
-| [GitHub Pages 在线版](https://1551156271-coder.github.io/TerraMind/) | 采用设备本地日期，在午夜或页面恢复时刷新计划和复习队列。生产构建不包含测试面板。 |
+| [GitHub Pages 在线版](https://badbadfox.github.io/TerraMind/) | 采用设备本地日期，在午夜或页面恢复时刷新计划和复习队列。生产构建不包含测试面板。 |
 
 模拟期间的答题会写入本地记录，恢复真实日期不会撤销这些操作。开发版和在线版的数据相互独立。
 
@@ -91,7 +91,7 @@ npm run dev
 
 ### 自动部署
 
-推送到 `main` 后，[GitHub Actions](https://github.com/1551156271-coder/TerraMind/actions/workflows/pages.yml) 会检查代码、地图数据和测试结果，按 `/TerraMind/` 路径构建，并检查发布包中是否含有测试工具标识。通过后直接部署到 GitHub Pages。可通过 [version.txt](https://1551156271-coder.github.io/TerraMind/version.txt) 核对线上提交号。`gh-pages` 仅保留旧版快照，无需手动同步。
+推送到 `main` 后，[GitHub Actions](https://github.com/BadBadFox/TerraMind/actions/workflows/pages.yml) 会检查代码、地图数据和测试结果，按 `/TerraMind/` 路径构建，并检查发布包中是否含有测试工具标识。通过后直接部署到 GitHub Pages。可通过 [version.txt](https://badbadfox.github.io/TerraMind/version.txt) 核对线上提交号。`gh-pages` 仅保留旧版快照，无需手动同步。
 
 ## 资料与维护
 

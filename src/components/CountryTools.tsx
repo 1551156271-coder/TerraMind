@@ -38,7 +38,7 @@ export function CountryTools({ country, lookingBack, toggle, familiar }: Props) 
       </button>
       <button className="country-tool" aria-expanded={open} aria-label="更多" title="更多" onClick={() => setOpen(!open)}><Ellipsis size={22} /></button>
       {open && <a className="absolute right-0 top-full rounded-xl bg-white px-4 py-3 text-sm whitespace-nowrap shadow-lg"
-        href={'https://github.com/1551156271-coder/TerraMind/issues/new?' + params}
+        href={'https://github.com/BadBadFox/TerraMind/issues/new?' + params}
         target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>报告国家信息错误 ↗<small className="block text-gray-500">前往 GitHub 公开提交</small></a>}
     </>}
   </div>
