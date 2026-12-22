@@ -14,6 +14,7 @@
   body { margin: 0; min-width: 320px; color: var(--color-ink); font-family: "Noto Sans SC", ui-sans-serif, system-ui, sans-serif; }
   button, input, textarea, select { font: inherit; }
   :focus-visible { outline: 3px solid #168b78; outline-offset: 3px; }
+  html[data-touch-input] .calendar-page .plan-back:focus { outline: none; }
   :is(input, textarea, select, [contenteditable="true"]):focus {
     outline: none;
   }

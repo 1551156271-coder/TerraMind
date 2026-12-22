@@ -6,6 +6,14 @@ import { sessionWallpaper } from './wallpaper'
 
 document.documentElement.style.setProperty('--home-wallpaper', 'url("' + sessionWallpaper() + '")')
 
+// Track the latest input before showModal() moves focus to the back button.
+document.addEventListener('pointerdown', event => {
+  document.documentElement.toggleAttribute('data-touch-input', event.pointerType === 'touch')
+}, true)
+document.addEventListener('keydown', () => {
+  document.documentElement.removeAttribute('data-touch-input')
+}, true)
+
 class AppBoundary extends Component<{children: ReactNode}> {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
