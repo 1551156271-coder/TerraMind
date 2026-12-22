@@ -175,7 +175,7 @@
   .month-card { padding: 1rem clamp(0.75rem, 4vw, 1.5rem); background: white; border-radius: 1.35rem; }
   .month-heading { display: flex; align-items: center; justify-content: center; gap: 0.5rem; border-bottom: 1px solid #edf0ed; padding-bottom: 0.55rem; }
   .month-heading button:disabled { color: #d3dcd7; }
-  .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; align-items: center; row-gap: clamp(0.65rem, 2.4vh, 1.4rem); padding: 1.2rem 0; }
+  .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: auto repeat(6, 1fr); justify-items: center; align-items: center; row-gap: clamp(0.65rem, 2.4vh, 1.4rem); padding: 1.2rem 0; }
   .month-grid small, .calendar-totals dt, .calendar-totals small { color: #6a7d75; font-size: 0.8rem; font-weight: 500; }
   .month-grid > span { width: min(100%, 2.15rem); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; font-weight: 650; position: relative; }
   .month-grid [data-future="true"] { color: #c6ceca; }
